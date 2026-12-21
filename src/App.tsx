@@ -6,7 +6,7 @@ import {
 } from "@ionic/react";
 import React, { useState, useEffect } from "react";
 import { IonReactRouter } from "@ionic/react-router";
-import { Redirect, Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import { Network } from "@capacitor/network";
 
 import Menu from "./components/menu/Menu";
@@ -43,23 +43,26 @@ const App: React.FC = () => {
   const [networkState, setNetworkState] = useState(true);
   const [networkStateCataas, setNetworkStateCataas] = useState(true);
 
-  const logCurrentNetworkStatus = async () => {
-    const status = await Network.getStatus();
-    setNetworkState(status.connected);
-  };
-
-  logCurrentNetworkStatus();
-
   useEffect(() => {
-    fetch("https://cataas.com/cat")
-      .then((response) => {
-        if (response) {
-          setNetworkStateCataas(true);
-        }
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    Network.getStatus()
+      .then(({ connected }) => {
+        if (!signal.aborted) setNetworkState(connected);
       })
       .catch(() => {
-        setNetworkStateCataas(false);
+        if (!signal.aborted) setNetworkState(navigator.onLine);
       });
+
+    fetch("https://cataas.com/cat", { signal: controller.signal })
+      .then((response) => {
+        if (!signal.aborted) setNetworkStateCataas(response.ok);
+      })
+      .catch(() => {
+        if (!signal.aborted) setNetworkStateCataas(false);
+      });
+    return () => controller.abort();
   }, []);
 
   return (
@@ -68,65 +71,59 @@ const App: React.FC = () => {
         <IonSplitPane contentId="main">
           <Menu networkStatusCataas={networkStateCataas} />
           <IonRouterOutlet id="main">
-            <Redirect exact path="/" to="/pet-generator" />
+            <Route
+              path="/"
+              element={<Navigate to="/pet-generator" replace />}
+            />
             <Route
               path="/pet-generator"
-              render={() => (
+              element={
                 <HomePage
                   networkStatus={networkState}
                   networkStatusCataas={networkStateCataas}
                 />
-              )}
-              exact={true}
+              }
             />
-
-            {networkStateCataas ? (
-              <>
-                <Route
-                  path="/pet-generator/cat/image-generator"
-                  render={() => <CatImageGenerator />}
-                  exact={true}
-                />
-                <Route
-                  path="/pet-generator/cat/gif-generator"
-                  render={() => <CatGifGenerator />}
-                  exact={true}
-                />
-                <Route
-                  path="/pet-generator/cat/image-text-generator"
-                  render={() => <CatImageTextGenerator />}
-                  exact={true}
-                />
-                <Route
-                  path="/pet-generator/cat/custom-image-generator"
-                  render={() => <CatCustomImageGenerator />}
-                  exact={true}
-                />
-              </>
-            ) : (
-              // Cataas service is down
-              <> </>
-            )}
-
+            {/* Ionic inspects every child as a route, including null placeholders. */}
+            {networkStateCataas
+              ? [
+                  <Route
+                    key="cat-image"
+                    path="/pet-generator/cat/image-generator"
+                    element={<CatImageGenerator />}
+                  />,
+                  <Route
+                    key="cat-gif"
+                    path="/pet-generator/cat/gif-generator"
+                    element={<CatGifGenerator />}
+                  />,
+                  <Route
+                    key="cat-text"
+                    path="/pet-generator/cat/image-text-generator"
+                    element={<CatImageTextGenerator />}
+                  />,
+                  <Route
+                    key="cat-custom"
+                    path="/pet-generator/cat/custom-image-generator"
+                    element={<CatCustomImageGenerator />}
+                  />,
+                ]
+              : []}
             <Route
               path="/pet-generator/dog/image-generator"
-              render={() => <DogImageGenerator />}
-              exact={true}
+              element={<DogImageGenerator />}
             />
             <Route
               path="/pet-generator/dog/gif-generator"
-              render={() => <DogGifGenerator />}
-              exact={true}
+              element={<DogGifGenerator />}
             />
             <Route
               path="/pet-generator/dog/video-generator"
-              render={() => <DogVideoGenerator />}
-              exact={true}
+              element={<DogVideoGenerator />}
             />
             <Route
               path="/pet-generator/dog/image-generator-by-breed"
-              render={() => <DogImageGeneratorByBreed />}
-              exact={true}
+              element={<DogImageGeneratorByBreed />}
             />
           </IonRouterOutlet>
         </IonSplitPane>

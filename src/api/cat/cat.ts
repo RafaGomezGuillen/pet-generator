@@ -1,19 +1,29 @@
 import { instance } from "./base.api";
 
 export interface CatData {
+  id: string;
   url: string;
 }
 
-const timestamp = new Date().getTime();
+export function catMediaUrl(id: string, gif = false) {
+  if (typeof id !== "string" || !id) throw new Error("Missing Cataas image ID");
+  return `https://cataas.com/cat${gif ? "/gif" : ""}?${encodeURIComponent(id)}`;
+}
 
 export const Cat = {
-  getRandomCat: function () {
-    return instance.get(`cat?timestamp=${timestamp}&json=true`);
+  getRandomCat(signal?: AbortSignal) {
+    return instance.get<CatData>(`cat?timestamp=${Date.now()}&json=true`, {
+      signal,
+    });
   },
-  getRandomGif: function () {
-    return instance.get(`cat/gif?timestamp=${timestamp}&json=true`);
-  },
-  getCustomImage: function () {
-    return instance.get(``);
+  getRandomGif(signal?: AbortSignal) {
+    return instance.get<CatData>(`cat/gif?timestamp=${Date.now()}&json=true`, {
+      signal,
+    });
   },
 };
+
+export function captionPath(text: string) {
+  if (!text) return "";
+  return "/says/" + encodeURIComponent(text);
+}

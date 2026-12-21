@@ -8,52 +8,54 @@ React Ionic App that consumes multiple APIs to generate images, GIFs, and videos
 
 [![Watch the video](https://img.youtube.com/vi/_msSj4NIROc/0.jpg)](https://www.youtube.com/watch?v=_msSj4NIROc)
 
-## 🚀 Run Locally
+## Local setup
 
-### ✅ Prerequisites
+Use Node.js 26.15.1 LTS, npm 12.2.3 and Git. With nvm installed, run the following from the repository root. The npm install command updates npm for the selected Node version.
 
-Ensure you have the following installed:
-
-- [Node JS](https://nodejs.org/en)
-- [Ionic Framework](https://ionicframework.com/)
-
-
-### 📥 Installation
-
-Clone the repository and install dependencies:
-
-```cmd
-# Clone the repository
-git clone https://github.com/RafaGomezGuillen/pet-generator.git
-
-# Navigate into the project directory
-cd pet-generator
-
-# Install dependencies
-npm install
+```sh
+nvm install
+nvm use
+npm install --global npm@12.2.3
+npm ci --strict-peer-deps
+npm run dev
 ```
 
-### 🏃 Running the Application
+Open [the local app](http://localhost:5173/pet-generator/). Vite serves the web app under `/pet-generator/`. No API key, account or global Ionic CLI is required. The generators need internet access. Text entered for a cat image is sent to Cataas in the image URL.
 
-To launch the app in a web browser:
+## Checks and web builds
 
-```cmd
-ionic serve
+```sh
+npm ls --all
+npm run typecheck
+npm run lint
+npm test
+npm run build:dev
+npm run build
+npm audit
+npm run preview -- --port 5173 --strictPort
 ```
 
-### 🚀 Deployment
+With the preview or development server running on port 5173, run `npm run test.e2e` in another terminal. Cypress uses an installed Google Chrome and intercepts the external media services. Use `npm run test.unit` for interactive Vitest runs.
 
-Deploy the project using:
+The production build goes to `dist/`. The existing `npm run deploy` command rebuilds and publishes to GitHub Pages. Only run it when you intend to publish.
 
-```cmd
-npm run deploy
+## Android
+
+The native directory is generated locally. Set `JAVA_HOME` and `ANDROID_HOME` for your JDK and Android SDK. The tested toolchain uses JDK 27, Android SDK 37, Build Tools 37.0.0, Gradle 9.9.4 and Android Gradle Plugin 9.5.3. Install platform-tools for device testing.
+
+```sh
+# Only once on a fresh checkout without an android directory
+npm run init:android
+
+# After web or plugin changes
+npm run sync:android
+cd android
+./gradlew assembleDebug assembleRelease :app:testDebugUnitTest :app:lintDebug
 ```
 
-🛠 Tech Stack
+Initialization applies [the toolchain patch](scripts/android-toolchain.patch) to the Capacitor 9.2 template. Recheck that patch when upgrading Capacitor. Keep existing native projects and migrate their customizations separately. Release builds are unsigned until signing is configured outside the repository. Android uses local assets at `/`. Run `npm run build` again before previewing the web version.
 
-- **TypeScript**
-- **React TS**
-- **Ionic Framework**
+See [the migration report](MIGRATION_REPORT.md) for tested versions, browser support and remaining checks.
 
 ## 🌐 APIs Used
 

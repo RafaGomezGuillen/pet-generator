@@ -229,3 +229,7 @@ section {
     width: 90%;
   }
 }
+
+.home .network-status p {
+  color: inherit;
+}

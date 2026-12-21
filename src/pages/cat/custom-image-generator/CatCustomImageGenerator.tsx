@@ -11,53 +11,106 @@ import {
   IonInput,
   IonButton,
   IonPicker,
+  IonPickerColumn,
+  IonPickerColumnOption,
   IonItem,
   IonModal,
   IonLabel,
 } from "@ionic/react";
 
+import { captionPath } from "../../../api/cat/cat";
+
+const columns = [
+  {
+    name: "size",
+    options: [
+      { text: "Original", value: "type=square&" },
+      { text: "Medium", value: "type=medium&" },
+      { text: "Small", value: "type=small&" },
+      { text: "Tiny", value: "type=xsmall&" },
+    ],
+  },
+  {
+    name: "filter",
+    options: [
+      { text: "No filter", value: "" },
+      { text: "Mono", value: "filter=mono&" },
+      { text: "Negative", value: "filter=negate&" },
+      { text: "Custom", value: "filter=custom&" },
+    ],
+  },
+  {
+    name: "type",
+    options: [
+      { text: "Image", value: "?" },
+      { text: "Gif", value: "/gif?" },
+    ],
+  },
+  {
+    name: "fit",
+    options: [
+      { text: "No fit", value: "" },
+      { text: "Cover", value: "fit=cover&" },
+      { text: "Fill", value: "fit=fill&" },
+      { text: "Inside", value: "fit=inside&" },
+      { text: "Outside", value: "fit=outside&" },
+    ],
+  },
+  {
+    name: "position",
+    options: [
+      { text: "Center", value: "position=center" },
+      { text: "Top", value: "position=top" },
+      { text: "Right top", value: "position=right top" },
+      { text: "Right", value: "position=right" },
+      { text: "Right bottom", value: "position=right bottom" },
+      { text: "Bottom", value: "position=bottom" },
+      { text: "Left bottom", value: "position=left bottom" },
+      { text: "Left", value: "position=left" },
+      { text: "Left top", value: "position=left top" },
+    ],
+  },
+] as const;
+
+const initial = { size: "", filter: "", type: "", fit: "", position: "" };
+const defaults = {
+  ...initial,
+  size: "type=square&",
+  type: "?",
+  position: "position=center",
+};
+
 const CatCustomImageGenerator: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Text
   const [inputText, setInputText] = useState("");
-  const [generatedText, setGeneratedText] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [draft, setDraft] = useState(defaults);
+  const [selected, setSelected] = useState(initial);
+  const [generated, setGenerated] = useState({ ...initial, text: "" });
 
   const handleInputChange = (event: CustomEvent<InputChangeEventDetail>) => {
-    const value = event.detail.value || "";
-    setInputText(value);
+    setInputText(event.detail.value ?? "");
   };
 
-  // Custom properties
-  const [selectedSize, setSelectedSize] = useState("");
-  const [generatedSize, setGeneratedSize] = useState("");
-  const [selectedFilter, setSelectedFilter] = useState("");
-  const [generatedFilter, setGeneratedFilter] = useState("");
-  const [selectedType, setSelectedType] = useState("");
-  const [generatedType, setGeneratedType] = useState("");
-  const [selectedFit, setSelectedFit] = useState("");
-  const [generatedFit, setGeneratedFit] = useState("");
-  const [selectedPosition, setSelectedPosition] = useState("");
-  const [generatedPosition, setGeneratedPosition] = useState("");
+  function imageUrl({
+    type,
+    text,
+    size,
+    filter,
+    fit,
+    position,
+  }: typeof generated) {
+    const path = type.replace("?", "") + captionPath(text);
+    const query = size + filter + fit + position;
+    return "https://cataas.com/cat" + path + (query || text ? "?" + query : "");
+  }
 
-  const handlePickerSelect = (value: any) => {
-    setSelectedSize(value.size.value);
-    setSelectedFilter(value.filter.value);
-    setSelectedType(value.type.value);
-    setSelectedFit(value.fit.value);
-    setSelectedPosition(value.position.value);
-  };
-
-  // Submit button
+  const url = imageUrl(generated);
   const handleSubmit = () => {
-    setGeneratedText(inputText === "" ? "" : `/says/${inputText}?`);
-    setGeneratedSize(selectedSize);
-    setGeneratedFilter(selectedFilter);
-    setGeneratedType(selectedType);
-    setGeneratedFit(selectedFit);
-    setGeneratedPosition(selectedPosition);
-    setIsLoading(true);
+    const next = { ...selected, text: inputText };
+    if (imageUrl(next) !== url) setIsLoading(true);
+    setGenerated(next);
   };
 
   return (
@@ -72,7 +125,7 @@ const CatCustomImageGenerator: React.FC = () => {
           </IonToolbar>
         </IonHeader>
 
-        <IonContent fullscreen class="cat-custom-generator">
+        <IonContent fullscreen className="cat-custom-generator">
           <div className="cat-generator-input">
             <IonInput
               label="Image text:"
@@ -85,146 +138,60 @@ const CatCustomImageGenerator: React.FC = () => {
             ></IonInput>
             <br />
 
-            <IonButton id="open-picker" color="primary">
+            <IonButton
+              id="open-picker"
+              color="primary"
+              onClick={() => {
+                setDraft(selected.type ? selected : defaults);
+                setPickerOpen(true);
+              }}
+            >
               Custom properties
             </IonButton>
-            <IonPicker
-              trigger="open-picker"
-              columns={[
-                {
-                  name: "size",
-                  options: [
-                    {
-                      text: "Original",
-                      value: "type=square&",
-                    },
-                    {
-                      text: "Medium",
-                      value: "type=medium&",
-                    },
-                    {
-                      text: "Small",
-                      value: "type=small&",
-                    },
-                    {
-                      text: "Tiny",
-                      value: "type=xsmall&",
-                    },
-                  ],
-                },
-                {
-                  name: "filter",
-                  options: [
-                    {
-                      text: "No filter",
-                      value: "",
-                    },
-                    {
-                      text: "Mono",
-                      value: "filter=mono&",
-                    },
-                    {
-                      text: "Negative",
-                      value: "filter=negate&",
-                    },
-                    {
-                      text: "Custom",
-                      value: "filter=custom&",
-                    },
-                  ],
-                },
-                {
-                  name: "type",
-                  options: [
-                    {
-                      text: "Image",
-                      value: "?",
-                    },
-                    {
-                      text: "Gif",
-                      value: "/gif?",
-                    },
-                  ],
-                },
-                {
-                  name: "fit",
-                  options: [
-                    {
-                      text: "No fit",
-                      value: "",
-                    },
-                    {
-                      text: "Cover",
-                      value: "fit=cover&",
-                    },
-                    {
-                      text: "Fill",
-                      value: "fit=fill&",
-                    },
-                    {
-                      text: "Inside",
-                      value: "fit=inside&",
-                    },
-                    {
-                      text: "Outside",
-                      value: "fit=outside&",
-                    },
-                  ],
-                },
-                {
-                  name: "position",
-                  options: [
-                    {
-                      text: "Center",
-                      value: "position=center",
-                    },
-                    {
-                      text: "Top",
-                      value: "position=top",
-                    },
-                    {
-                      text: "Right top",
-                      value: "position=right top",
-                    },
-                    {
-                      text: "Right",
-                      value: "position=right",
-                    },
-                    {
-                      text: "Right bottom",
-                      value: "position=right bottom",
-                    },
-                    {
-                      text: "Bottom",
-                      value: "position=bottom",
-                    },
-                    {
-                      text: "Left bottom",
-                      value: "position=left bottom",
-                    },
-                    {
-                      text: "Left",
-                      value: "position=left",
-                    },
-                    {
-                      text: "Left top",
-                      value: "position=left top",
-                    },
-                  ],
-                },
-              ]}
-              buttons={[
-                {
-                  text: "Cancel",
-                  role: "cancel",
-                },
-                {
-                  text: "Confirm",
-                  handler: handlePickerSelect,
-                  role: "confirm",
-                },
-              ]}
-            ></IonPicker>
+            <IonModal
+              className="cat-picker"
+              isOpen={pickerOpen}
+              onDidDismiss={() => setPickerOpen(false)}
+            >
+              <IonToolbar>
+                <IonButtons slot="start">
+                  <IonButton onClick={() => setPickerOpen(false)}>
+                    Cancel
+                  </IonButton>
+                </IonButtons>
+                <IonButtons slot="end">
+                  <IonButton
+                    onClick={() => {
+                      setSelected(draft);
+                      setPickerOpen(false);
+                    }}
+                  >
+                    Confirm
+                  </IonButton>
+                </IonButtons>
+              </IonToolbar>
+              <IonPicker>
+                {columns.map(({ name, options }) => (
+                  <IonPickerColumn
+                    key={name}
+                    aria-label={name}
+                    value={draft[name]}
+                    onIonChange={({ detail }) => {
+                      const value = detail.value;
+                      if (typeof value === "string") {
+                        setDraft((current) => ({ ...current, [name]: value }));
+                      }
+                    }}
+                  >
+                    {options.map(({ text, value }) => (
+                      <IonPickerColumnOption key={text} value={value}>
+                        {text}
+                      </IonPickerColumnOption>
+                    ))}
+                  </IonPickerColumn>
+                ))}
+              </IonPicker>
+            </IonModal>
 
             <br />
             <br />
@@ -233,41 +200,13 @@ const CatCustomImageGenerator: React.FC = () => {
           <div className="cat-generator-img-container">
             {isLoading && <p>Loading image...</p>}
 
-            {generatedText === "" ? (
-              <>
-                <img
-                  src={`https://cataas.com/cat${generatedType}${generatedSize}${generatedFilter}${generatedFit}${generatedPosition}`}
-                  alt="Image does not exists."
-                  onLoad={() => setIsLoading(false)}
-                />
-
-                <a
-                  href={`https://cataas.com/cat${generatedType}${generatedSize}${generatedFilter}${generatedFit}${generatedPosition}`}
-                >
-                  Download it!
-                </a>
-              </>
-            ) : (
-              <>
-                <img
-                  src={`https://cataas.com/cat${generatedType.replace(
-                    "?",
-                    ""
-                  )}${generatedText}${generatedSize}${generatedFilter}${generatedFit}${generatedPosition}`}
-                  alt="Image does not exists."
-                  onLoad={() => setIsLoading(false)}
-                />
-
-                <a
-                  href={`https://cataas.com/cat${generatedType.replace(
-                    "?",
-                    ""
-                  )}${generatedText}${generatedSize}${generatedFilter}${generatedFit}${generatedPosition}`}
-                >
-                  Download it!
-                </a>
-              </>
-            )}
+            <img
+              src={url}
+              alt="Image does not exists."
+              onLoad={() => setIsLoading(false)}
+              onError={() => setIsLoading(false)}
+            />
+            <a href={url}>Download it!</a>
 
             <IonButton
               expand="block"
@@ -277,7 +216,7 @@ const CatCustomImageGenerator: React.FC = () => {
             >
               Selected inputs
             </IonButton>
-            <IonModal isOpen={isOpen}>
+            <IonModal isOpen={isOpen} onDidDismiss={() => setIsOpen(false)}>
               <IonHeader>
                 <IonToolbar>
                   <IonTitle>Selected inputs</IonTitle>
@@ -292,37 +231,37 @@ const CatCustomImageGenerator: React.FC = () => {
                 <IonItem>
                   <IonLabel>
                     <h2>Text</h2>
-                    <p>{generatedText}</p>
+                    <p>{generated.text ? `/says/${generated.text}?` : ""}</p>
                   </IonLabel>
                 </IonItem>
                 <IonItem>
                   <IonLabel>
                     <h2>Size</h2>
-                    <p>{generatedSize}</p>
+                    <p>{generated.size}</p>
                   </IonLabel>
                 </IonItem>
                 <IonItem>
                   <IonLabel>
                     <h2>Filter</h2>
-                    <p>{generatedFilter}</p>
+                    <p>{generated.filter}</p>
                   </IonLabel>
                 </IonItem>
                 <IonItem>
                   <IonLabel>
                     <h2>Type</h2>
-                    <p>{selectedType !== "" ? generatedType : "Image"}</p>
+                    <p>{selected.type !== "" ? generated.type : "Image"}</p>
                   </IonLabel>
                 </IonItem>
                 <IonItem>
                   <IonLabel>
                     <h2>Fit</h2>
-                    <p>{selectedFit !== "" ? generatedFit : "No fit"}</p>
+                    <p>{selected.fit !== "" ? generated.fit : "No fit"}</p>
                   </IonLabel>
                 </IonItem>
                 <IonItem>
                   <IonLabel>
                     <h2>Position</h2>
-                    <p>{generatedPosition}</p>
+                    <p>{generated.position}</p>
                   </IonLabel>
                 </IonItem>
               </IonContent>

@@ -1,3 +1,4 @@
+import { captionPath } from "../../../api/cat/cat";
 import React, { useState } from "react";
 import {
   IonContent,
@@ -22,11 +23,7 @@ const CatImageTextGenerator: React.FC = () => {
   };
 
   const handleSubmit = () => {
-    if (inputText === "") {
-      setGeneratedText("");
-    } else {
-      setGeneratedText("/says/" + inputText);
-    }
+    setGeneratedText(captionPath(inputText));
   };
 
   return (
@@ -41,7 +38,7 @@ const CatImageTextGenerator: React.FC = () => {
           </IonToolbar>
         </IonHeader>
 
-        <IonContent fullscreen class="cat-image-text-generator">
+        <IonContent fullscreen className="cat-image-text-generator">
           <div className="cat-generator-input">
             <IonInput
               label="Image text:"

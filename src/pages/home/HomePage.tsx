@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   IonButtons,
   IonContent,
@@ -22,12 +22,6 @@ const HomePage: React.FC<ContainerProps> = ({
   networkStatus,
   networkStatusCataas,
 }) => {
-  const [isConnected, setIsConnected] = useState(networkStatus);
-
-  useEffect(() => {
-    setIsConnected(networkStatus);
-  }, [networkStatus]);
-
   const handleReloadPage = () => {
     window.location.reload();
   };
@@ -45,7 +39,7 @@ const HomePage: React.FC<ContainerProps> = ({
         </IonHeader>
 
         <IonContent fullscreen className="home">
-          {isConnected ? (
+          {networkStatus ? (
             <>
               {networkStatusCataas ? (
                 <>
@@ -248,7 +242,7 @@ const HomePage: React.FC<ContainerProps> = ({
                       </a>{" "}
                       and{" "}
                       <a
-                        href="https://cataas.com/pet-generator/"
+                        href="https://cataas.com/"
                         className="home-simple-links"
                       >
                         Cattas
@@ -286,7 +280,7 @@ const HomePage: React.FC<ContainerProps> = ({
               <h1>No internet connection!</h1>
               <p>Check your network or WiFi connection and try again.</p>
               <NavLink
-                to="/pet-generator/pet-generator"
+                to="/pet-generator"
                 className="home-ctn"
                 onClick={handleReloadPage}
               >

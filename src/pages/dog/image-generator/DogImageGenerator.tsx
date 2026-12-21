@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
+import { useGallery } from "../../useGallery";
 import {
   IonContent,
   IonHeader,
@@ -8,50 +9,21 @@ import {
   IonButtons,
   IonMenuButton,
   IonInput,
-  InputChangeEventDetail,
   IonButton,
 } from "@ionic/react";
 import { Dog } from "../../../api/dog/dog";
 import "../DogStyles.css";
 
+async function loadGallery(count: number, signal: AbortSignal) {
+  const responses = await Promise.all(
+    Array.from({ length: count }, () => Dog.getRandomDog(signal))
+  );
+  return responses.map(({ data }) => data.message);
+}
+
 const DogImageGenerator: React.FC = () => {
-  const [dogUrls, setDogUrls] = useState<string[]>([]);
-  const [numImages, setNumImages] = useState(2);
-  const [generatedImage, setGeneratedImage] = useState(2);
-
-  const handleNumImagesChange = (
-    event: CustomEvent<InputChangeEventDetail>
-  ) => {
-    const value = event.detail.value || "";
-    const parsedValue = parseInt(value, 10);
-
-    if (!isNaN(parsedValue) && parsedValue >= 1 && parsedValue <= 10) {
-      setNumImages(parsedValue);
-    }
-  };
-
-  const generateDogUrls = () => {
-    const promises = Array.from({ length: numImages }, () =>
-      Dog.getRandomDog()
-    );
-    Promise.all(promises)
-      .then((responses) => {
-        const urls = responses.map((r) => r.data.message as string);
-        setDogUrls(urls);
-      })
-      .catch((e) => {
-        console.error(e);
-      });
-  };
-
-  useEffect(() => {
-    generateDogUrls();
-  }, [generatedImage]);
-
-  const handleSubmit = () => {
-    generateDogUrls();
-    setGeneratedImage(numImages);
-  };
+  const { count, items, failed, changeCount, generate } =
+    useGallery(loadGallery);
 
   return (
     <>
@@ -65,7 +37,7 @@ const DogImageGenerator: React.FC = () => {
           </IonToolbar>
         </IonHeader>
 
-        <IonContent fullscreen class="dog-image-generator">
+        <IonContent fullscreen className="dog-image-generator">
           <div className="dog-generator-input">
             <IonInput
               label="Number of images:"
@@ -75,22 +47,25 @@ const DogImageGenerator: React.FC = () => {
               placeholder="Number between 1 and 10"
               min={1}
               max={10}
-              value={numImages.toString()}
-              onIonInput={handleNumImagesChange}
+              value={String(count)}
+              onIonInput={changeCount}
             ></IonInput>
             <br />
-            <IonButton onClick={handleSubmit}>Generate Image</IonButton>
+            <IonButton onClick={generate}>Generate Image</IonButton>
           </div>
 
-          {dogUrls.length < 11 && dogUrls.length > 0 && (
+          {failed && (
+            <p role="alert">Could not load images. Please try again.</p>
+          )}
+          {items.length > 0 && (
             <div className="dog-generator-img-container">
-              {dogUrls.map((url, index) => (
-                <>
-                  <img key={index} src={url} alt="Random dog" />
-                  <a href={url} target="_blanck">
+              {items.map(({ key, url }) => (
+                <React.Fragment key={key}>
+                  <img src={url} alt="Random dog" />
+                  <a href={url} target="_blank" rel="noopener noreferrer">
                     Download it!
                   </a>
-                </>
+                </React.Fragment>
               ))}
             </div>
           )}

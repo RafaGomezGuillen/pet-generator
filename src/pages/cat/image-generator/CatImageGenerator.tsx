@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
+import { useGallery } from "../../useGallery";
 import {
   IonContent,
   IonHeader,
@@ -8,50 +9,21 @@ import {
   IonButtons,
   IonMenuButton,
   IonInput,
-  InputChangeEventDetail,
   IonButton,
 } from "@ionic/react";
-import { Cat } from "../../../api/cat/cat";
+import { Cat, catMediaUrl } from "../../../api/cat/cat";
 import "../CatStyles.css";
 
+async function loadGallery(count: number, signal: AbortSignal) {
+  const responses = await Promise.all(
+    Array.from({ length: count }, () => Cat.getRandomCat(signal))
+  );
+  return responses.map(({ data }) => catMediaUrl(data.id));
+}
+
 const CatImageGenerator: React.FC = () => {
-  const [catUrls, setCatUrls] = useState<string[]>([]);
-  const [numImages, setNumImages] = useState(2);
-  const [generatedImage, setGeneratedImage] = useState(2);
-
-  const handleNumImagesChange = (
-    event: CustomEvent<InputChangeEventDetail>
-  ) => {
-    const value = event.detail.value || "";
-    const parsedValue = parseInt(value, 10);
-
-    if (!isNaN(parsedValue) && parsedValue >= 1 && parsedValue <= 10) {
-      setNumImages(parsedValue);
-    }
-  };
-
-  const generateCatUrls = () => {
-    const promises = Array.from({ length: numImages }, () =>
-      Cat.getRandomCat()
-    );
-    Promise.all(promises)
-      .then((responses) => {
-        const urls = responses.map((r) => r.data.id);
-        setCatUrls(urls);
-      })
-      .catch((e) => {
-        console.error(e);
-      });
-  };
-
-  useEffect(() => {
-    generateCatUrls();
-  }, [generatedImage]);
-
-  const handleSubmit = () => {
-    generateCatUrls();
-    setGeneratedImage(numImages);
-  };
+  const { count, items, failed, changeCount, generate } =
+    useGallery(loadGallery);
 
   return (
     <>
@@ -65,7 +37,7 @@ const CatImageGenerator: React.FC = () => {
           </IonToolbar>
         </IonHeader>
 
-        <IonContent fullscreen class="cat-image-generator">
+        <IonContent fullscreen className="cat-image-generator">
           <div className="cat-generator-input">
             <IonInput
               label="Number of images:"
@@ -75,19 +47,22 @@ const CatImageGenerator: React.FC = () => {
               placeholder="Number between 1 and 10"
               min={1}
               max={10}
-              value={numImages.toString()}
-              onIonInput={handleNumImagesChange}
+              value={String(count)}
+              onIonInput={changeCount}
             ></IonInput>
             <br />
-            <IonButton onClick={handleSubmit}>Generate Image</IonButton>
+            <IonButton onClick={generate}>Generate Image</IonButton>
           </div>
 
-          {catUrls.length < 11 && catUrls.length > 0 && (
+          {failed && (
+            <p role="alert">Could not load images. Please try again.</p>
+          )}
+          {items.length > 0 && (
             <div className="cat-generator-img-container">
-              {catUrls.map((url, index) => (
-                <div key={index}>
-                  <img src={"https://cataas.com/cat?" + url} alt="Random cat" />
-                  <a href={"https://cataas.com/cat?" + url} target="_blank">
+              {items.map(({ key, url }) => (
+                <div key={key}>
+                  <img src={url} alt="Random cat" />
+                  <a href={url} target="_blank" rel="noopener noreferrer">
                     Download it!
                   </a>
                 </div>

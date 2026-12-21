@@ -12,54 +12,32 @@ import {
   IonSelectOption,
   IonButton,
 } from "@ionic/react";
-import { Dog, DogData } from "../../../api/dog/dog";
+import { Dog } from "../../../api/dog/dog";
 
 const DogImageGeneratorByBreed: React.FC = () => {
   const [dogBreeds, setDogBreeds] = useState<string[]>([]);
-  const [searchValue] = useState("");
-  const [results, setResults] = useState<string[]>([]);
-  const [selectedBreed, setSelectedBreed] = useState("affenpinscher");
+  const [request, setRequest] = useState({ breed: "affenpinscher" });
   const [dogImageUrl, setDogImageUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    Dog.getAllBreeds()
-      .then((allBreeds) => {
-        setDogBreeds(allBreeds);
-      })
-      .catch((e) => {
-        console.error(e);
-      });
+    const controller = new AbortController();
+    Dog.getAllBreeds(controller.signal).then((breeds) => {
+      if (!controller.signal.aborted) setDogBreeds(breeds);
+    });
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
-    setResults(
-      dogBreeds.filter((breed) =>
-        breed.toLowerCase().includes(searchValue.toLowerCase())
-      )
-    );
-  }, [searchValue, dogBreeds]);
-
-  useEffect(() => {
-    Dog.getRandomDogByBreed(selectedBreed)
-      .then((response: DogData) => {
-        setDogImageUrl(response.message);
+    const controller = new AbortController();
+    Dog.getRandomDogByBreed(request.breed, controller.signal)
+      .then(({ message }) => {
+        if (!controller.signal.aborted) setDogImageUrl(message);
       })
-      .catch((e) => {
-        console.error(e);
-        setDogImageUrl(null);
+      .catch(() => {
+        if (!controller.signal.aborted) setDogImageUrl(null);
       });
-  }, [selectedBreed]);
-
-  const handleSubmit = () => {
-    Dog.getRandomDogByBreed(selectedBreed)
-      .then((response: DogData) => {
-        setDogImageUrl(response.message);
-      })
-      .catch((e) => {
-        console.error(e);
-        setDogImageUrl(null);
-      });
-  };
+    return () => controller.abort();
+  }, [request]);
 
   return (
     <>
@@ -73,25 +51,27 @@ const DogImageGeneratorByBreed: React.FC = () => {
           </IonToolbar>
         </IonHeader>
 
-        <IonContent fullscreen class="dog-breed-generator">
+        <IonContent fullscreen className="dog-breed-generator">
           <div className="dog-generator-input">
             <IonItem>
               <IonSelect
                 label="Breeds"
                 labelPlacement="fixed"
                 placeholder="Choose your breed"
-                value={selectedBreed}
-                onIonChange={(event) => setSelectedBreed(event.detail.value)}
+                value={request.breed}
+                onIonChange={(event) =>
+                  setRequest({ breed: event.detail.value })
+                }
               >
-                {results.map((result, index) => (
-                  <IonSelectOption key={index} value={result}>
+                {dogBreeds.map((result) => (
+                  <IonSelectOption key={result} value={result}>
                     {result}
                   </IonSelectOption>
                 ))}
               </IonSelect>
             </IonItem>
             <br />
-            <IonButton onClick={handleSubmit}>
+            <IonButton onClick={() => setRequest({ ...request })}>
               Generate Image by breed
             </IonButton>
           </div>
@@ -100,7 +80,7 @@ const DogImageGeneratorByBreed: React.FC = () => {
             {dogImageUrl && (
               <>
                 <img src={dogImageUrl} alt="Random Dog" />
-                <a href={dogImageUrl} target="_blanck">
+                <a href={dogImageUrl} target="_blank" rel="noopener noreferrer">
                   Download it!
                 </a>
               </>

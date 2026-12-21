@@ -1,0 +1,21 @@
+--- a/android/gradle/wrapper/gradle-wrapper.properties
++++ b/android/gradle/wrapper/gradle-wrapper.properties
+@@ -2,3 +2,4 @@
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.2-all.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
++distributionSha256Sum=b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b
+ networkTimeout=10000
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -9,3 +9,3 @@
+     dependencies {
+-        classpath 'com.android.tools.build:gradle:9.4.1'
++        classpath 'com.android.tools.build:gradle:9.5.3'
+         classpath 'com.google.gms:google-services:4.5.0'
+--- a/android/app/build.gradle
++++ b/android/app/build.gradle
+@@ -12,2 +12,3 @@
+     compileSdk = rootProject.ext.compileSdkVersion
++    buildToolsVersion = "37.0.0"
+     defaultConfig {

@@ -27,3 +27,15 @@ yarn-error.log*
 
 # Optional eslint cache
 .eslintcache
+
+# Local configuration and test artifacts
+.env
+.env.*
+!.env.example
+/cypress/screenshots/
+/cypress/videos/
+/cypress/downloads/
+*.tsbuildinfo
+
+# Local Android builds
+/artifacts/android/*.apk

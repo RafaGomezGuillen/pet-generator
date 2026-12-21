@@ -126,21 +126,19 @@ const SocialPages: AppPage[] = [
 ];
 
 const Menu: React.FC<ContainerProps> = ({ networkStatusCataas }) => {
-  const location = useLocation();
+  const pathname = useLocation().pathname.replace(/\/$/, "");
 
   return (
     <IonMenu contentId="main" type="overlay">
       <IonContent>
-        <IonList id="inbox-list">
+        <IonList className="inbox-list">
           <IonListHeader>Home</IonListHeader>
           <br></br>
-          {Home.map((appPage, index) => {
+          {Home.map((appPage) => {
             return (
-              <IonMenuToggle key={index} autoHide={false}>
+              <IonMenuToggle key={appPage.url} autoHide={false}>
                 <IonItem
-                  className={
-                    location.pathname === appPage.url ? "selected" : ""
-                  }
+                  className={pathname === appPage.url ? "selected" : ""}
                   routerLink={appPage.url}
                   routerDirection="none"
                   lines="none"
@@ -160,16 +158,14 @@ const Menu: React.FC<ContainerProps> = ({ networkStatusCataas }) => {
         </IonList>
 
         {networkStatusCataas ? (
-          <IonList id="inbox-list">
+          <IonList className="inbox-list">
             <IonListHeader>Cats</IonListHeader>
             <br></br>
-            {CatPages.map((appPage, index) => {
+            {CatPages.map((appPage) => {
               return (
-                <IonMenuToggle key={index} autoHide={false}>
+                <IonMenuToggle key={appPage.url} autoHide={false}>
                   <IonItem
-                    className={
-                      location.pathname === appPage.url ? "selected" : ""
-                    }
+                    className={pathname === appPage.url ? "selected" : ""}
                     routerLink={appPage.url}
                     routerDirection="none"
                     lines="none"
@@ -191,16 +187,14 @@ const Menu: React.FC<ContainerProps> = ({ networkStatusCataas }) => {
           <></>
         )}
 
-        <IonList id="inbox-list">
+        <IonList className="inbox-list">
           <IonListHeader>Dogs</IonListHeader>
           <br></br>
-          {DogPages.map((appPage, index) => {
+          {DogPages.map((appPage) => {
             return (
-              <IonMenuToggle key={index} autoHide={false}>
+              <IonMenuToggle key={appPage.url} autoHide={false}>
                 <IonItem
-                  className={
-                    location.pathname === appPage.url ? "selected" : ""
-                  }
+                  className={pathname === appPage.url ? "selected" : ""}
                   routerLink={appPage.url}
                   routerDirection="none"
                   lines="none"
@@ -219,16 +213,14 @@ const Menu: React.FC<ContainerProps> = ({ networkStatusCataas }) => {
           })}
         </IonList>
 
-        <IonList id="inbox-list">
+        <IonList className="inbox-list">
           <IonListHeader>Social media</IonListHeader>
           <br></br>
-          {SocialPages.map((appPage, index) => {
+          {SocialPages.map((appPage) => {
             return (
-              <IonMenuToggle key={index} autoHide={false}>
+              <IonMenuToggle key={appPage.url} autoHide={false}>
                 <IonItem
-                  className={
-                    location.pathname === appPage.url ? "selected" : ""
-                  }
+                  className={pathname === appPage.url ? "selected" : ""}
                   href={appPage.url}
                   routerDirection="none"
                   lines="none"
