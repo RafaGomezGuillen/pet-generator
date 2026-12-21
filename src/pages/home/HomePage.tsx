@@ -1,297 +1,115 @@
-import React from "react";
+import { Link } from "react-router-dom";
+import { IonIcon } from "@ionic/react";
 import {
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonMenuButton,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-} from "@ionic/react";
+  arrowForwardOutline,
+  arrowUpOutline,
+  logoGithub,
+} from "ionicons/icons";
+import {
+  home,
+  Icon,
+  names,
+  pets,
+  tools,
+  type Pet,
+} from "../../components/catalog";
+import { Shell } from "../../components/Shell";
 import "./HomePage.css";
-import { NavLink } from "react-router-dom";
-import { refreshOutline } from "ionicons/icons";
 
-interface ContainerProps {
-  networkStatus: boolean;
-  networkStatusCataas: boolean;
+function Collection({ pet }: { pet: Pet }) {
+  const [photo, ...extras] = tools[pet];
+  const base = home + "/" + pet + "/";
+  return (
+    <section className={"collection " + pet} aria-label={names[pet]}>
+      <Link className="portrait" to={base + photo.slug}>
+        <img alt="" src={import.meta.env.BASE_URL + "pets/" + pet + ".webp"} />
+        <svg
+          className="rays"
+          viewBox="0 0 50 48"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="5"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d="M7 35l15 3M15 12l14 13M37 5l3 13" />
+        </svg>
+        <svg
+          className="heart"
+          viewBox="0 0 50 50"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="4"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M15 43C15 36 0 16 11 8Q22 1 26 20C40 2 53 24 32 33Z" />
+        </svg>
+        <h2>{names[pet]}</h2>
+        <span className="cta">
+          Random image <Icon name="arrow" />
+        </span>
+      </Link>
+      <div className="choices">
+        {extras.map(({ icon, label, slug, hint }) => (
+          <Link key={slug} to={base + slug}>
+            <span className="tool-icon">
+              <Icon name={icon} />
+            </span>
+            <span>
+              <strong>{label}</strong>
+              <small>{hint}</small>
+            </span>
+            <IonIcon aria-hidden="true" icon={arrowForwardOutline} />
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
 }
 
-const HomePage: React.FC<ContainerProps> = ({
-  networkStatus,
-  networkStatusCataas,
-}) => {
-  const handleReloadPage = () => {
-    window.location.reload();
-  };
-
+export default function HomePage() {
   return (
-    <>
-      <IonPage>
-        <IonHeader>
-          <IonToolbar>
-            <IonButtons slot="start">
-              <IonMenuButton />
-            </IonButtons>
-            <IonTitle>Home</IonTitle>
-          </IonToolbar>
-        </IonHeader>
-
-        <IonContent fullscreen className="home">
-          {networkStatus ? (
-            <>
-              {networkStatusCataas ? (
-                <>
-                  <header>
-                    <div className="home-header-content">
-                      <h2>Discover the World of Paws: Where Cats Await!</h2>
-                      <div className="home-line"></div>
-                      <h1>CAT GENERATOR</h1>
-                      <NavLink
-                        to="/pet-generator/cat/image-generator"
-                        className="home-ctn"
-                      >
-                        Generate cat!
-                      </NavLink>
-                    </div>
-                  </header>
-
-                  <section className="home-events">
-                    <div className="home-title">
-                      <h1>Purr-fectly Adorable: Unleash the Charm of Cats!</h1>
-                      <div className="home-line"></div>
-                    </div>
-                    <div className="center">
-                      <div
-                        className="center"
-                        style={{ flexDirection: "column" }}
-                      >
-                        <img
-                          src="https://cataas.com/cat/says/Text and more text!"
-                          alt="Random cat"
-                        />
-                        <h4>Image with Text Generator</h4>
-                        <p>Will return a random cat saying :text.</p>
-                        <NavLink
-                          to="/pet-generator/cat/image-text-generator"
-                          className="home-ctn"
-                        >
-                          Generate it!
-                        </NavLink>
-                      </div>
-                    </div>
-                  </section>
-
-                  <section className="home-explore">
-                    <div className="home-explore-content">
-                      <h1>Generate Gifs: Unleash the Feline Fantasy!</h1>
-                      <div className="home-line"></div>
-                      <p>Will return a random cat gif.</p>
-                      <NavLink
-                        to="/pet-generator/cat/gif-generator"
-                        className="home-ctn"
-                      >
-                        Generate it!
-                      </NavLink>
-                    </div>
-                  </section>
-
-                  <section className="home-tours">
-                    <div className="home-row">
-                      <div className="home-col home-content-col">
-                        <h1>
-                          Generate Custom Images: Cat-tastic Adventures Await!
-                        </h1>
-                        <div className="home-line"></div>
-                        <p>
-                          Will return a random cat depending on different texts,
-                          tags, sizes, filters or image type that you want!
-                        </p>
-                        <NavLink
-                          to="/pet-generator/cat/custom-image-generator"
-                          className="home-ctn"
-                        >
-                          Generate it!
-                        </NavLink>
-                      </div>
-                      <div className="home-col home-image-col">
-                        <div className="home-image-gallery">
-                          <img
-                            src="https://cataas.com/cat/gif/says/Hello"
-                            alt="Random cat"
-                          />
-                          <img
-                            src="https://cataas.com/cat?filter=mono"
-                            alt="Random cat"
-                          />
-                          <img src="https://cataas.com/cat" alt="Random cat" />
-                          <img
-                            src="https://cataas.com/cat/gif/says/Dogs under"
-                            alt="Random cat"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </section>
-                </>
-              ) : (
-                // Cataas service is down
-                <></>
-              )}
-
-              {/* Dogs */}
-              <header>
-                <div className="home-header-content">
-                  <h2>
-                    Embrace the Paw-sibilities: A Whisker Wonderland of Dogs at
-                    Your Fingertips!
-                  </h2>
-                  <div className="home-line"></div>
-                  <h1>DOG GENERATOR</h1>
-                  <NavLink
-                    to="/pet-generator/dog/image-generator"
-                    className="home-ctn"
-                  >
-                    Generate it!
-                  </NavLink>
-                </div>
-              </header>
-
-              <section className="home-events">
-                <div className="home-title">
-                  <h1>
-                    Unleash the Joy: Where Dogs Rule with Barks of Happiness!
-                  </h1>
-                  <div className="home-line"></div>
-                </div>
-                <div className="home-row">
-                  <div className="home-col">
-                    <img
-                      src="https://random.dog/95427440-b1d9-489c-87eb-05ffccba89a0.png"
-                      alt="Random dog"
-                    />
-                    <h4>Image Generator By Breed</h4>
-                    <p>Will return a random dog depending on breed.</p>
-                    <NavLink
-                      to="/pet-generator/dog/image-generator-by-breed"
-                      className="home-ctn"
-                    >
-                      Generate it!
-                    </NavLink>
-                  </div>
-                  <div className="home-col">
-                    <img
-                      src="https://random.dog/dda2e1dc-5d96-46b9-a14d-3eee073339dc.jpg"
-                      alt="Random dog"
-                    />
-                    <h4>Gif Generator</h4>
-                    <p>Will return a random gif dog.</p>
-                    <NavLink
-                      to="/pet-generator/dog/gif-generator"
-                      className="home-ctn"
-                    >
-                      Generate it!
-                    </NavLink>
-                  </div>
-                </div>
-              </section>
-
-              <section
-                className="home-explore"
-                style={{
-                  backgroundImage:
-                    "url('https://random.dog/486cc9cd-f850-4639-983d-fe7531879573.gif')",
-                }}
-              >
-                <div className="home-explore-content">
-                  <h1>
-                    Generate Videos: Fetching Adventures to Paw-some Playtime!
-                  </h1>
-                  <div className="home-line"></div>
-                  <h2>Will return a random dog video.</h2>
-                  <NavLink
-                    to="/pet-generator/dog/video-generator"
-                    className="home-ctn"
-                  >
-                    Generate it!
-                  </NavLink>
-                </div>
-              </section>
-
-              <section className="home-tours">
-                <div className="home-row">
-                  <div className="home-col home-content-col">
-                    <h1>An Open Source Project! You are free to colaborate.</h1>
-                    <div className="home-line"></div>
-                    <p>
-                      This is an open source project posted on GitHub using the
-                      public APIs of{" "}
-                      <a
-                        href="https://random.dog/"
-                        className="home-simple-links"
-                      >
-                        Random.dog
-                      </a>
-                      ,{" "}
-                      <a
-                        href="https://dog.ceo/dog-api/"
-                        className="home-simple-links"
-                      >
-                        Dog Api
-                      </a>{" "}
-                      and{" "}
-                      <a
-                        href="https://cataas.com/"
-                        className="home-simple-links"
-                      >
-                        Cattas
-                      </a>
-                    </p>
-                    <a
-                      href="https://github.com/RafaGomezGuillen/pet-generator"
-                      className="home-ctn"
-                    >
-                      Learn more
-                    </a>
-                  </div>
-                  <div className="home-col home-image-col">
-                    <div className="home-image-gallery">
-                      <img
-                        src="https://random.dog/271575bd-83e0-4595-8a4e-a756eb14457a.gif"
-                        alt="Random dog"
-                      />
-                      <img
-                        src="https://random.dog/6318c261-c01c-4faa-ad6f-816f477c769e.PNG"
-                        alt="Random cat"
-                      />
-                      <img src="https://cataas.com/cat?" alt="Random cat" />
-                      <img
-                        src="https://cataas.com/cat/gif/says/You reached the bottom!"
-                        alt="Random dog"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </section>
-            </>
-          ) : (
-            <div className="network-status">
-              <h1>No internet connection!</h1>
-              <p>Check your network or WiFi connection and try again.</p>
-              <NavLink
-                to="/pet-generator"
-                className="home-ctn"
-                onClick={handleReloadPage}
-              >
-                Restart <IonIcon md={refreshOutline}></IonIcon>
-              </NavLink>
-            </div>
-          )}
-        </IonContent>
-      </IonPage>
-    </>
+    <Shell
+      title={
+        <>
+          Choose your{" "}
+          <span className="marked">
+            pet
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 85 12"
+              preserveAspectRatio="none"
+            >
+              <path
+                fill="currentColor"
+                d="M1 8Q34 -4 82 4Q89 8 79 9Q41 5 4 12Q0 12 1 8Z"
+              />
+            </svg>
+          </span>
+        </>
+      }
+      subtitle="Generate random photos, GIFs and videos of cats and dogs."
+    >
+      <div className="collections">
+        {pets.map((pet) => (
+          <Collection key={pet} pet={pet} />
+        ))}
+      </div>
+      <footer className="credits">
+        <div>
+          Powered by <a href="https://cataas.com/">Cataas</a>
+          <span>·</span>
+          <a href="https://dog.ceo/dog-api/">Dog API</a>
+          <span>·</span>
+          <a href="https://random.dog/">Random.dog</a>
+        </div>
+        <a href="https://github.com/RafaGomezGuillen/pet-generator">
+          <IonIcon icon={logoGithub} aria-hidden="true" />
+          View on GitHub
+          <IonIcon icon={arrowUpOutline} aria-hidden="true" />
+        </a>
+      </footer>
+    </Shell>
   );
-};
-
-export default HomePage;
+}

@@ -30,7 +30,7 @@ test("lists top-level breeds and fetches the selected dog", async () => {
   expect(await Dog.getAllBreeds()).toEqual(["beagle", "hound"]);
   expect(await Dog.getRandomDogByBreed("beagle")).toEqual(data);
   expect(get.mock.calls[1][0]).toMatch(
-    /^breed\/beagle\/images\/random\?timestamp=\d+$/
+    /^breed\/beagle\/images\/random\?timestamp=\d+$/,
   );
 });
 
@@ -40,7 +40,7 @@ test.each(["javascript:alert(1)", "https://images.dog.ceo.example.org/a.jpg"])(
     vi.spyOn(dogs, "get").mockResolvedValue({ data: { message } });
     await expect(Dog.getRandomDog()).rejects.toThrow();
     await expect(Dog.getRandomDogByBreed("beagle")).rejects.toThrow();
-  }
+  },
 );
 
 test("filters GIFs without replacement and avoids missing video URLs", async () => {
@@ -52,4 +52,32 @@ test("filters GIFs without replacement and avoids missing video URLs", async () 
     "https://random.dog/b.gif",
   ]);
   expect(await randomMedia("mp4", 1)).toEqual([]);
+});
+
+test("shares a file in flight and aborts only after the last viewer leaves", async () => {
+  const { mediaFile } = await import("./file");
+  const axios = (await import("axios")).default;
+  const get = vi.spyOn(axios, "get").mockImplementation(
+    (_url, config) =>
+      new Promise((_, reject) => {
+        config?.signal?.addEventListener?.("abort", () =>
+          reject(new Error("Cancelled")),
+        );
+      }),
+  );
+  const first = new AbortController();
+  const second = new AbortController();
+  const url = "https://images.dog.ceo/breeds/beagle/test.jpg";
+  const pending = Promise.allSettled([
+    mediaFile(url, false, first.signal),
+    mediaFile(url, false, second.signal),
+  ]);
+  expect(get).toHaveBeenCalledOnce();
+  first.abort();
+  expect(get.mock.calls[0][1]?.signal?.aborted).toBe(false);
+  second.abort();
+  expect(get.mock.calls[0][1]?.signal?.aborted).toBe(true);
+  expect((await pending).every((result) => result.status === "rejected")).toBe(
+    true,
+  );
 });

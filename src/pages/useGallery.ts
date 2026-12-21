@@ -1,46 +1,82 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import {
+  classify,
+  PartialResults,
+  useRead,
+  type Service,
+} from "../api/recovery";
 
 type LoadGallery = (count: number, signal: AbortSignal) => Promise<string[]>;
 
-export function useGallery(load: LoadGallery) {
+export function batch(
+  fetchOne: (signal: AbortSignal) => Promise<string>,
+): LoadGallery {
+  return async (count, signal) => {
+    const results = await Promise.allSettled(
+      Array.from({ length: count }, () => fetchOne(signal)),
+    );
+    const urls = results.flatMap((result) =>
+      result.status === "fulfilled" ? [result.value] : [],
+    );
+    const errors = results.flatMap((result) =>
+      result.status === "rejected" ? [result.reason] : [],
+    );
+    if (errors.length) {
+      const reason = errors.sort(
+        (a, b) => (classify(b).until ?? 0) - (classify(a).until ?? 0),
+      )[0];
+      throw new PartialResults(urls, reason);
+    }
+    return urls;
+  };
+}
+
+export function useGallery(load: LoadGallery, service: Service = "Cataas") {
   const [count, setCount] = useState(2);
+  const [input, setInput] = useState("2");
   const [request, setRequest] = useState({ count: 2 });
-  const [failed, setFailed] = useState(false);
-  const [items, setItems] = useState<{ key: string; url: string }[]>([]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    load(request.count, signal)
-      .then((urls) => {
-        if (signal.aborted) return;
-        setFailed(urls.length === 0);
-        // A random API can return the same image more than once.
-        const occurrences = new Map<string, number>();
-        setItems(
-          urls.map((url) => {
-            const occurrence = (occurrences.get(url) ?? 0) + 1;
-            occurrences.set(url, occurrence);
-            return { key: `${url}#${occurrence}`, url };
-          })
-        );
-      })
-      .catch(() => {
-        if (!signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
+  const [partial, setPartial] = useState<string[]>([]);
+  const read = useMemo(() => {
+    let received: string[] = [];
+    return async (signal: AbortSignal) => {
+      try {
+        const next = await load(request.count - received.length, signal);
+        return [...received, ...next];
+      } catch (error) {
+        if (
+          !signal.aborted &&
+          error instanceof PartialResults &&
+          error.urls.length
+        ) {
+          received = [...received, ...error.urls];
+          setPartial(received);
+        }
+        throw error;
+      }
+    };
   }, [load, request]);
+  const state = useRead(service, read);
+  const urls = partial.length && state.failure ? partial : (state.data ?? []);
 
+  // Slots persist between draws so failed files can retain the previous preview.
+  const items = urls.map((url, position) => ({ key: "slot-" + position, url }));
   function changeCount(event: CustomEvent<{ value?: string | null }>) {
-    const value = Number.parseInt(event.detail.value ?? "", 10);
-    if (value >= 1 && value <= 10) setCount(value);
+    const value = event.detail.value ?? "";
+    setInput(value);
+    if (/^(?:[1-9]|10)$/.test(value)) setCount(Number(value));
   }
-
   return {
     count,
     items,
-    failed,
+    failed: !!state.failure,
     changeCount,
-    generate: () => setRequest({ count }),
+    state,
+    input,
+    partial: !!partial.length && !!state.failure,
+    generate: () => {
+      setPartial([]);
+      setRequest({ count });
+      setInput(String(count));
+    },
   };
 }

@@ -4,9 +4,17 @@ const dogImage = "https://images.dog.ceo/breeds/beagle/test.jpg";
 describe("Ionic navigation and generators", () => {
   beforeEach(() => {
     cy.viewport(1280, 800);
-    cy.intercept("https://cataas.com/**", { body: "" });
-    cy.intercept("https://random.dog/**", { body: "" });
-    cy.intercept("https://images.dog.ceo/**", { body: "" });
+    const image = {
+      fixture: "sample.gif,null",
+      headers: { "content-type": "image/gif" },
+    };
+    cy.intercept("https://cataas.com/**", image);
+    cy.intercept("https://random.dog/**", image);
+    cy.intercept(/random\.dog\/.*\.mp4/i, {
+      fixture: "clip.mp4,null",
+      headers: { "content-type": "video/mp4" },
+    });
+    cy.intercept("https://images.dog.ceo/**", image);
     cy.intercept("https://random.dog/doggos", {
       body: ["a.gif", "b.GIF", "c.MP4", "d.png"],
     });
@@ -20,35 +28,47 @@ describe("Ionic navigation and generators", () => {
 
   it("navigates from home, generates cat images, then goes back", () => {
     cy.visit(root + "/");
-    cy.contains("Generate cat!").click({ scrollBehavior: "center" });
+    cy.get(".cat .portrait").click({ scrollBehavior: "center" });
     cy.location("pathname").should("eq", root + "/cat/image-generator");
     cy.get(".cat-generator-img-container img").should("have.length", 2);
     cy.get("ion-input input").clear().type("3");
-    cy.contains("ion-button", "Generate Image").click();
+    cy.contains("ion-button", "Generate image").click();
     cy.get(".cat-generator-img-container img").should("have.length", 3);
     cy.get(".cat-generator-img-container a")
       .first()
       .should("have.attr", "href", "https://cataas.com/cat?cat1");
     cy.go("back");
-    cy.contains("h1", "CAT GENERATOR").should("be.visible");
+    cy.contains("h2", "Cats").should("be.visible");
   });
 
   it("keeps GIF counts in range", () => {
     cy.visit(root + "/cat/gif-generator");
     cy.get("ion-input input").clear().type("11");
-    cy.contains("ion-button", "Generate Gif").click();
+    cy.contains("ion-button", "Generate GIF").should("have.attr", "disabled");
+    cy.contains("Enter a whole number").should("be.visible");
+    cy.get("ion-input input").clear().type("1");
+    cy.contains("ion-button", "Generate GIF").click();
     cy.get(".cat-generator-img-container img")
       .should("have.length", 1)
-      .and("have.attr", "src", "https://cataas.com/cat/gif?cat1");
+      .should("have.attr", "src")
+      .and("match", /^blob:/);
+    cy.get(".media-actions a")
+      .first()
+      .should("have.attr", "href", "https://cataas.com/cat/gif?cat1");
   });
 
   it("encodes captions and uses the same link for download", () => {
     cy.viewport(390, 844);
     cy.visit(root + "/cat/image-text-generator");
     cy.get("ion-input input").clear().type("a/b?c");
-    cy.contains("ion-button", "Generate Image").click();
+    cy.contains("ion-button", "Generate image").click();
     const url = "https://cataas.com/cat/says/a%2Fb%3Fc";
-    cy.get(".cat-generator-img-container img").should("have.attr", "src", url);
+    cy.get(".cat-generator-img-container img")
+      .should("have.attr", "src")
+      .and("match", /^blob:/);
+    cy.get(".media-actions a[download]")
+      .should("have.attr", "href")
+      .then((href) => cy.get(".frame img").should("have.attr", "src", href));
     cy.get(".cat-generator-img-container a").should("have.attr", "href", url);
   });
 
@@ -86,7 +106,7 @@ describe("Ionic navigation and generators", () => {
     cy.get('ion-picker-column[aria-label="filter"]').should(
       "have.prop",
       "value",
-      "filter=mono&"
+      "filter=mono&",
     );
     cy.contains("ion-button", "Confirm").click();
     cy.get("ion-picker").should("not.exist");
@@ -99,18 +119,20 @@ describe("Ionic navigation and generators", () => {
     cy.get('ion-picker-column[aria-label="filter"]').should(
       "have.prop",
       "value",
-      "filter=negate&"
+      "filter=negate&",
     );
     cy.contains("ion-button", "Cancel").click();
     cy.get("ion-picker").should("not.exist");
-    cy.contains("ion-button", "Generate Image").click();
-    cy.get(".cat-generator-img-container img").should(
-      "have.attr",
-      "src",
-      "https://cataas.com/cat?type=square&filter=mono&position=center"
-    );
+    cy.contains("ion-button", "Generate image").click();
+    cy.get(".cat-generator-img-container a")
+      .first()
+      .should(
+        "have.attr",
+        "href",
+        "https://cataas.com/cat?type=square&filter=mono&position=center",
+      );
     cy.contains("ion-button", "Selected inputs").click();
-    cy.contains("ion-modal p", "filter=mono&").should("be.visible");
+    cy.contains("ion-modal dd", "Mono").should("be.visible");
     cy.contains("ion-button", "Close").click();
   });
 
@@ -141,31 +163,39 @@ describe("Ionic navigation and generators", () => {
     cy.contains("ion-alert button", "beagle").click();
     cy.contains("ion-alert button", "OK").click();
     cy.wait("@beagle");
-    cy.contains("ion-button", "Generate Image by breed").click();
+    cy.contains("ion-button", "Generate image").click();
     cy.wait("@beagle");
   });
 
   it("filters dog GIFs and sets the selected video source", () => {
     cy.visit(root + "/dog/gif-generator");
-    cy.get(".dog-generator-img-container img")
+    cy.get(".dog-generator-img-container img").should("have.length", 2);
+    cy.get(".media-actions a:first-child")
       .should("have.length", 2)
       .each(($image) => {
-        expect($image.attr("src")).to.match(/\.gif$/i);
+        expect($image.attr("href")).to.match(/\.gif$/i);
       });
     cy.visit(root + "/dog/video-generator");
-    cy.contains("ion-button", "Generate Video").click();
-    cy.get("video[controls]").should(
-      "have.attr",
-      "src",
-      "https://random.dog/c.MP4"
-    );
+    cy.contains("ion-button", "Generate video").click();
+    cy.get("video[controls]")
+      .should("have.attr", "src")
+      .and("match", /^blob:/);
+    cy.get(".media-actions a")
+      .first()
+      .should("have.attr", "href", "https://random.dog/c.MP4");
   });
 
   it("keeps the dog menu usable during a Cataas outage", () => {
-    cy.intercept("https://cataas.com/cat", { statusCode: 503 });
-    cy.visit(root + "/");
-    cy.contains("ion-list-header", "Dogs").should("be.visible");
-    cy.contains("ion-list-header", "Cats").should("not.exist");
-    cy.contains("h1", "DOG GENERATOR").should("be.visible");
+    cy.intercept(/^https:\/\/cataas\.com\/cat\?.*json=true/, {
+      statusCode: 503,
+    });
+    cy.visit(root + "/cat/image-generator");
+    cy.contains(".notice", "temporarily unavailable").should("be.visible");
+    cy.contains("ion-list-header", "Cats").should("be.visible");
+    cy.contains("ion-list-header", "Dogs")
+      .parent()
+      .contains("Image generator")
+      .click();
+    cy.get(".dog-generator-img-container img").should("have.length", 2);
   });
 });

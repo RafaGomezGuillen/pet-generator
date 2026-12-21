@@ -1,68 +1,35 @@
+import { useState } from "react";
 import { captionPath } from "../../../api/cat/cat";
-import React, { useState } from "react";
-import {
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-  IonButtons,
-  IonMenuButton,
-  InputChangeEventDetail,
-  IonInput,
-  IonButton,
-} from "@ionic/react";
+import { Caption, Generate, Generator } from "../../../components/Generator";
+import { Media } from "../../../components/Media";
 
-const CatImageTextGenerator: React.FC = () => {
-  const [inputText, setInputText] = useState("Default text");
-  const [generatedText, setGeneratedText] = useState("");
-
-  const handleInputChange = (event: CustomEvent<InputChangeEventDetail>) => {
-    const value = event.detail.value || "";
-    setInputText(value);
-  };
-
-  const handleSubmit = () => {
-    setGeneratedText(captionPath(inputText));
-  };
-
+export default function CatImageTextGenerator() {
+  const [text, setText] = useState("");
+  const [result, setResult] = useState({ text: "", version: 0 });
   return (
-    <>
-      <IonPage>
-        <IonHeader>
-          <IonToolbar>
-            <IonButtons slot="start">
-              <IonMenuButton />
-            </IonButtons>
-            <IonTitle>Image with Text Generator</IonTitle>
-          </IonToolbar>
-        </IonHeader>
-
-        <IonContent fullscreen className="cat-image-text-generator">
-          <div className="cat-generator-input">
-            <IonInput
-              label="Image text:"
-              type="text"
-              labelPlacement="floating"
-              fill="outline"
-              placeholder="Enter the text you want"
-              value={inputText}
-              onIonInput={handleInputChange}
-            ></IonInput>
-            <br />
-            <IonButton onClick={handleSubmit}>Generate Image</IonButton>
-          </div>
-          <div className="cat-generator-img-container">
-            <img
-              src={`https://cataas.com/cat${generatedText}`}
-              alt="Generated Cat"
-            />
-            <a href={`https://cataas.com/cat${generatedText}`}>Download it!</a>
-          </div>
-        </IonContent>
-      </IonPage>
-    </>
+    <Generator
+      pet="cat"
+      title="Cat image with text"
+      hint="Add your own caption to a random cat photo."
+    >
+      <form
+        className="controls"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setResult({ text, version: result.version + 1 });
+        }}
+      >
+        <Caption text={text} onChange={setText} />
+        <Generate>Generate image</Generate>
+      </form>
+      <div className="single cat-generator-img-container">
+        <Media
+          url={"https://cataas.com/cat" + captionPath(result.text)}
+          service="Cataas"
+          label="Captioned cat"
+          version={result.version}
+        />
+      </div>
+    </Generator>
   );
-};
-
-export default CatImageTextGenerator;
+}

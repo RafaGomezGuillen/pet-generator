@@ -1,3 +1,4 @@
+import paw from "../../assets/paw.svg?inline";
 import {
   IonContent,
   IonIcon,
@@ -8,239 +9,89 @@ import {
   IonMenu,
   IonMenuToggle,
 } from "@ionic/react";
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import {
   logoInstagram,
   logoGithub,
   logoLinkedin,
-  cameraOutline,
-  cameraSharp,
-  homeOutline,
-  homeSharp,
-  cogOutline,
-  cogSharp,
-  textOutline,
-  textSharp,
-  videocamOutline,
-  videocamSharp,
-  pricetagOutline,
-  pricetagSharp,
-  radioButtonOnSharp,
-  radioButtonOnOutline,
+  closeOutline,
 } from "ionicons/icons";
+import { home, Icon, names, pets, tools, type SymbolName } from "../catalog";
 import "./Menu.css";
 
-interface ContainerProps {
-  networkStatusCataas: boolean;
-}
-
-interface AppPage {
-  url: string;
-  iosIcon: string;
-  mdIcon: string;
-  title: string;
-}
-
-const Home: AppPage[] = [
-  {
-    title: "Home",
-    url: "/pet-generator",
-    iosIcon: homeOutline,
-    mdIcon: homeSharp,
-  },
+const socials = [
+  ["GitHub", "https://github.com/RafaGomezGuillen", logoGithub],
+  [
+    "LinkedIn",
+    "https://www.linkedin.com/in/rafael-g%C3%B3mez-guill%C3%A9n/",
+    logoLinkedin,
+  ],
+  ["Instagram", "https://www.instagram.com/rafagomez.jpg/", logoInstagram],
 ];
 
-const CatPages: AppPage[] = [
-  {
-    title: "Image generator",
-    url: "/pet-generator/cat/image-generator",
-    iosIcon: cameraOutline,
-    mdIcon: cameraSharp,
-  },
-  {
-    title: "Gif generator",
-    url: "/pet-generator/cat/gif-generator",
-    iosIcon: videocamOutline,
-    mdIcon: videocamSharp,
-  },
-  {
-    title: "Image with text generator",
-    url: "/pet-generator/cat/image-text-generator",
-    iosIcon: textOutline,
-    mdIcon: textSharp,
-  },
-  {
-    title: "Custom image generator",
-    url: "/pet-generator/cat/custom-image-generator",
-    iosIcon: cogOutline,
-    mdIcon: cogSharp,
-  },
-];
-
-const DogPages: AppPage[] = [
-  {
-    title: "Image generator",
-    url: "/pet-generator/dog/image-generator",
-    iosIcon: cameraOutline,
-    mdIcon: cameraSharp,
-  },
-  {
-    title: "Image generator by breed",
-    url: "/pet-generator/dog/image-generator-by-breed",
-    iosIcon: pricetagOutline,
-    mdIcon: pricetagSharp,
-  },
-  {
-    title: "Gif generator",
-    url: "/pet-generator/dog/gif-generator",
-    iosIcon: videocamOutline,
-    mdIcon: videocamSharp,
-  },
-  {
-    title: "Video generator",
-    url: "/pet-generator/dog/video-generator",
-    iosIcon: radioButtonOnOutline,
-    mdIcon: radioButtonOnSharp,
-  },
-];
-
-const SocialPages: AppPage[] = [
-  {
-    title: "Github",
-    url: "https://github.com/RafaGomezGuillen",
-    iosIcon: logoGithub,
-    mdIcon: logoGithub,
-  },
-  {
-    title: "Linkedin",
-    url: "https://www.linkedin.com/in/rafael-g%C3%B3mez-guill%C3%A9n/",
-    iosIcon: logoLinkedin,
-    mdIcon: logoLinkedin,
-  },
-  {
-    title: "Instagram",
-    url: "https://www.instagram.com/rafagomez.jpg/",
-    iosIcon: logoInstagram,
-    mdIcon: logoInstagram,
-  },
-];
-
-const Menu: React.FC<ContainerProps> = ({ networkStatusCataas }) => {
-  const pathname = useLocation().pathname.replace(/\/$/, "");
-
+export function Brand() {
   return (
-    <IonMenu contentId="main" type="overlay">
+    <Link className="brand" to={home}>
+      <img src={paw} alt="" width="34" height="34" />
+      Pet Generator
+    </Link>
+  );
+}
+
+export default function Menu() {
+  const pathname = useLocation().pathname.replace(/\/$/, "");
+  function entry(url: string, label: string, icon: SymbolName) {
+    const active = pathname === url;
+    return (
+      <IonMenuToggle key={url} autoHide={false}>
+        <IonItem
+          routerLink={url}
+          routerDirection="none"
+          lines="none"
+          detail={false}
+          aria-current={active ? "page" : undefined}
+          className={active ? "selected" : ""}
+        >
+          <Icon name={icon} />
+          <IonLabel>{label}</IonLabel>
+        </IonItem>
+      </IonMenuToggle>
+    );
+  }
+  return (
+    <IonMenu contentId="main" type="overlay" aria-label="Main menu">
       <IonContent>
-        <IonList className="inbox-list">
-          <IonListHeader>Home</IonListHeader>
-          <br></br>
-          {Home.map((appPage) => {
-            return (
-              <IonMenuToggle key={appPage.url} autoHide={false}>
-                <IonItem
-                  className={pathname === appPage.url ? "selected" : ""}
-                  routerLink={appPage.url}
-                  routerDirection="none"
-                  lines="none"
-                  detail={false}
-                >
-                  <IonIcon
-                    aria-hidden="true"
-                    slot="start"
-                    ios={appPage.iosIcon}
-                    md={appPage.mdIcon}
-                  />
-                  <IonLabel>{appPage.title}</IonLabel>
-                </IonItem>
-              </IonMenuToggle>
-            );
-          })}
-        </IonList>
-
-        {networkStatusCataas ? (
-          <IonList className="inbox-list">
-            <IonListHeader>Cats</IonListHeader>
-            <br></br>
-            {CatPages.map((appPage) => {
-              return (
-                <IonMenuToggle key={appPage.url} autoHide={false}>
-                  <IonItem
-                    className={pathname === appPage.url ? "selected" : ""}
-                    routerLink={appPage.url}
-                    routerDirection="none"
-                    lines="none"
-                    detail={false}
-                  >
-                    <IonIcon
-                      aria-hidden="true"
-                      slot="start"
-                      ios={appPage.iosIcon}
-                      md={appPage.mdIcon}
-                    />
-                    <IonLabel>{appPage.title}</IonLabel>
-                  </IonItem>
-                </IonMenuToggle>
-              );
-            })}
-          </IonList>
-        ) : (
-          <></>
-        )}
-
-        <IonList className="inbox-list">
-          <IonListHeader>Dogs</IonListHeader>
-          <br></br>
-          {DogPages.map((appPage) => {
-            return (
-              <IonMenuToggle key={appPage.url} autoHide={false}>
-                <IonItem
-                  className={pathname === appPage.url ? "selected" : ""}
-                  routerLink={appPage.url}
-                  routerDirection="none"
-                  lines="none"
-                  detail={false}
-                >
-                  <IonIcon
-                    aria-hidden="true"
-                    slot="start"
-                    ios={appPage.iosIcon}
-                    md={appPage.mdIcon}
-                  />
-                  <IonLabel>{appPage.title}</IonLabel>
-                </IonItem>
-              </IonMenuToggle>
-            );
-          })}
-        </IonList>
-
-        <IonList className="inbox-list">
-          <IonListHeader>Social media</IonListHeader>
-          <br></br>
-          {SocialPages.map((appPage) => {
-            return (
-              <IonMenuToggle key={appPage.url} autoHide={false}>
-                <IonItem
-                  className={pathname === appPage.url ? "selected" : ""}
-                  href={appPage.url}
-                  routerDirection="none"
-                  lines="none"
-                  detail={false}
-                >
-                  <IonIcon
-                    aria-hidden="true"
-                    slot="start"
-                    ios={appPage.iosIcon}
-                    md={appPage.mdIcon}
-                  />
-                  <IonLabel>{appPage.title}</IonLabel>
-                </IonItem>
-              </IonMenuToggle>
-            );
-          })}
-        </IonList>
+        <div className="menu-body">
+          <div className="menu-heading">
+            <IonMenuToggle autoHide={false}>
+              <Brand />
+            </IonMenuToggle>
+            <IonMenuToggle>
+              <button aria-label="Close menu">
+                <IonIcon icon={closeOutline} aria-hidden="true" />
+              </button>
+            </IonMenuToggle>
+          </div>
+          <nav aria-label="Generators">
+            {entry(home, "Home", "home")}
+            {pets.map((pet) => (
+              <IonList key={pet} aria-label={names[pet]}>
+                <IonListHeader>{names[pet]}</IonListHeader>
+                {tools[pet].map(({ label, slug, icon }) =>
+                  entry(home + "/" + pet + "/" + slug, label, icon),
+                )}
+              </IonList>
+            ))}
+          </nav>
+          <div className="socials">
+            {socials.map(([name, url, icon]) => (
+              <a key={url} href={url} aria-label={name} title={name}>
+                <IonIcon icon={icon} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
       </IonContent>
     </IonMenu>
   );
-};
-
-export default Menu;
+}

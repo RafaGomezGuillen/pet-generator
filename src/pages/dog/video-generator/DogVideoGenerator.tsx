@@ -1,60 +1,51 @@
-import React, { useState } from "react";
-import {
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-  IonButtons,
-  IonMenuButton,
-  IonButton,
-} from "@ionic/react";
+import { useCallback, useState } from "react";
 import { randomMedia } from "../../../api/dog/dog";
+import { useRead } from "../../../api/recovery";
+import { Problem } from "../../../api/status";
+import { Generate, Generator } from "../../../components/Generator";
+import { Media } from "../../../components/Media";
 
-const DogVideoGenerator: React.FC = () => {
-  const [failed, setFailed] = useState(false);
-  const [videoUrl, setVideoUrl] = useState(
-    "https://random.dog/01289c3d-5668-45b9-8c32-42eb9135e04c.mp4"
+const initial = "https://random.dog/01289c3d-5668-45b9-8c32-42eb9135e04c.mp4";
+export default function DogVideoGenerator() {
+  const [random, setRandom] = useState(false);
+  const load = useCallback(
+    (signal: AbortSignal) =>
+      random ? randomMedia("mp4", 1, signal) : Promise.resolve([initial]),
+    [random],
   );
-
-  const generateRandomDogVideo = async () => {
-    try {
-      const [url] = await randomMedia("mp4", 1);
-      setFailed(!url);
-      if (url) setVideoUrl(url);
-    } catch {
-      setFailed(true);
-    }
-  };
-
+  const state = useRead("Random.dog", load);
   return (
-    <>
-      <IonPage>
-        <IonHeader>
-          <IonToolbar>
-            <IonButtons slot="start">
-              <IonMenuButton />
-            </IonButtons>
-            <IonTitle>Video Generator</IonTitle>
-          </IonToolbar>
-        </IonHeader>
-
-        <IonContent fullscreen className="dog-video-generator">
-          {failed && (
-            <p role="alert">Could not load video. Please try again.</p>
-          )}
-          <div className="dog-generator-img-container">
-            <video src={videoUrl} controls autoPlay></video>
-            <div className="dog-generator-img-container-button">
-              <IonButton onClick={generateRandomDogVideo}>
-                Generate Video
-              </IonButton>
-            </div>
-          </div>
-        </IonContent>
-      </IonPage>
-    </>
+    <Generator
+      pet="dog"
+      title="Dog video generator"
+      hint="Watch a random dog clip or generate another video."
+    >
+      <form
+        className="video-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (random) state.retry();
+          else setRandom(true);
+        }}
+      >
+        <Generate pending={state.pending} disabled={state.disabled}>
+          Generate video
+        </Generate>
+      </form>
+      <Problem state={state} subject="Dog videos" />
+      {state.data?.length === 0 && (
+        <p role="status">No videos are available right now.</p>
+      )}
+      <div className="single dog-generator-img-container">
+        {state.data?.[0] && (
+          <Media
+            service="Random.dog"
+            label="Dog video"
+            video
+            url={state.data[0]}
+          />
+        )}
+      </div>
+    </Generator>
   );
-};
-
-export default DogVideoGenerator;
+}

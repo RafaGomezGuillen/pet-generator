@@ -1,114 +1,101 @@
+ion-split-pane {
+  --side-width: 260px;
+  --side-min-width: 260px;
+  --side-max-width: 260px;
+  --border: 1px solid var(--line);
+}
+ion-menu {
+  --width: min(310px, 92vw);
+}
 ion-menu ion-content {
-  --background: var(--ion-item-background, var(--ion-item-background, #fff));
+  --background: var(--surface);
 }
-
-ion-menu.md ion-content {
-  --padding-start: 8px;
-  --padding-end: 8px;
-  --padding-top: calc(20px + var(--ion-safe-area-top, 0px));
-  --padding-bottom: calc(20px + var(--ion-safe-area-bottom, 0px));
+.menu-body {
+  padding: calc(var(--ion-safe-area-top, 0px) + 22px) 18px
+    calc(var(--ion-safe-area-bottom, 0px) + 18px)
+    calc(18px + var(--ion-safe-area-left, 0px));
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  gap: 28px;
 }
-
-ion-menu.md ion-list {
-  padding: 20px 0;
+.menu-heading,
+.brand,
+.socials {
+  display: flex;
+  align-items: center;
 }
-
-ion-menu.md ion-note {
-  margin-bottom: 30px;
+.menu-heading {
+  justify-content: space-between;
+  padding-inline-start: 8px;
 }
-
-ion-menu.md ion-list-header,
-ion-menu.md ion-note {
-  padding-left: 10px;
+.brand {
+  font: 900 1.35rem/1.1 var(--heading);
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  gap: 9px;
+  min-height: 44px;
 }
-
-ion-menu.md ion-list.inbox-list {
-  border-bottom: 1px solid var(--ion-color-step-150, #d7d8da);
+.menu-heading button,
+.socials a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: none;
+  color: var(--muted);
+  font-size: 1.3rem;
 }
-
-ion-menu.md ion-list.inbox-list ion-list-header {
-  font-size: 22px;
-  font-weight: 600;
-  min-height: 20px;
+ion-menu ion-list {
+  background: none !important;
+  padding: 0 !important;
+  margin: 24px 0 0 !important;
 }
-
-ion-menu.md ion-list#labels-list ion-list-header {
-  font-size: 16px;
-  margin-bottom: 18px;
-  color: #757575;
-  min-height: 26px;
+ion-menu ion-list-header {
+  --color: var(--muted);
+  --background: transparent;
+  padding: 0 14px;
+  min-height: 30px;
+  margin-bottom: 5px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
-
-ion-menu.md ion-item {
-  --padding-start: 10px;
-  --padding-end: 10px;
-  border-radius: 4px;
+ion-menu ion-item {
+  --background: transparent;
+  --color: var(--nav);
+  --min-height: 46px;
+  --padding-start: 14px;
+  --inner-padding-end: 8px;
+  --border-radius: var(--radius);
+  margin: 2px 0;
+  font-size: 0.96rem;
+  font-weight: 550;
 }
-
-ion-menu.md ion-item.selected {
-  --background: rgba(var(--ion-color-primary-rgb), 0.14);
+ion-menu ion-item .glyph {
+  margin-right: 14px;
 }
-
-ion-menu.md ion-item.selected ion-icon {
-  color: var(--ion-color-primary);
+ion-menu ion-item.selected {
+  --color: var(--primary);
+  --background: var(--soft);
+  font-weight: 750;
 }
-
-ion-menu.md ion-item ion-icon {
-  color: #616e7e;
+.socials {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  gap: 8px;
+  margin-top: auto;
 }
-
-ion-menu.md ion-item ion-label {
-  font-weight: 500;
+.socials a:hover {
+  color: var(--primary);
 }
-
-ion-menu.ios ion-content {
-  --padding-bottom: calc(20px + var(--ion-safe-area-bottom, 0px));
-}
-
-ion-menu.ios ion-list {
-  padding: 20px 0 0 0;
-}
-
-ion-menu.ios ion-note {
-  line-height: 24px;
-  margin-bottom: 20px;
-}
-
-ion-menu.ios ion-item {
-  --padding-start: 16px;
-  --padding-end: 16px;
-  --min-height: 50px;
-}
-
-ion-menu.ios ion-item ion-icon {
-  font-size: 24px;
-  color: #73849a;
-}
-
-ion-menu.ios ion-item .selected ion-icon {
-  color: var(--ion-color-primary);
-}
-
-ion-menu.ios ion-list#labels-list ion-list-header {
-  margin-bottom: 8px;
-}
-
-ion-menu.ios ion-list-header,
-ion-menu.ios ion-note {
-  padding-left: 16px;
-  padding-right: 16px;
-}
-
-ion-menu.ios ion-note {
-  margin-bottom: 8px;
-}
-
-ion-note {
-  display: inline-block;
-  font-size: 16px;
-  color: var(--ion-color-medium-shade);
-}
-
-ion-item.selected {
-  --color: var(--ion-color-primary);
+@media (max-height: 700px) {
+  .menu-body {
+    gap: 16px;
+    padding-top: calc(10px + var(--ion-safe-area-top, 0px));
+  }
+  ion-menu ion-list {
+    margin-top: 12px !important;
+  }
 }

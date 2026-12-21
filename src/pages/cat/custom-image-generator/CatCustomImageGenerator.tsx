@@ -1,23 +1,14 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-  IonButtons,
-  IonMenuButton,
-  InputChangeEventDetail,
-  IonInput,
   IonButton,
+  IonModal,
   IonPicker,
   IonPickerColumn,
   IonPickerColumnOption,
-  IonItem,
-  IonModal,
-  IonLabel,
 } from "@ionic/react";
-
+import { Caption, Generate, Generator } from "../../../components/Generator";
+import { Media } from "../../../components/Media";
+import { Icon } from "../../../components/catalog";
 import { captionPath } from "../../../api/cat/cat";
 
 const columns = [
@@ -43,7 +34,7 @@ const columns = [
     name: "type",
     options: [
       { text: "Image", value: "?" },
-      { text: "Gif", value: "/gif?" },
+      { text: "GIF", value: "/gif?" },
     ],
   },
   {
@@ -80,19 +71,23 @@ const defaults = {
   position: "position=center",
 };
 
-const CatCustomImageGenerator: React.FC = () => {
+function describe(name: keyof typeof initial, value: string) {
+  const column = columns.find((c) => c.name === name);
+  return (
+    column?.options.find((option) => option.value === value)?.text ?? "Default"
+  );
+}
+export default function CatCustomImageGenerator() {
   const [isOpen, setIsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [inputText, setInputText] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [draft, setDraft] = useState(defaults);
   const [selected, setSelected] = useState(initial);
-  const [generated, setGenerated] = useState({ ...initial, text: "" });
-
-  const handleInputChange = (event: CustomEvent<InputChangeEventDetail>) => {
-    setInputText(event.detail.value ?? "");
-  };
-
+  const [generated, setGenerated] = useState({
+    ...initial,
+    text: "",
+    version: 0,
+  });
   function imageUrl({
     type,
     text,
@@ -107,170 +102,135 @@ const CatCustomImageGenerator: React.FC = () => {
   }
 
   const url = imageUrl(generated);
-  const handleSubmit = () => {
-    const next = { ...selected, text: inputText };
-    if (imageUrl(next) !== url) setIsLoading(true);
-    setGenerated(next);
-  };
-
   return (
-    <>
-      <IonPage>
-        <IonHeader>
-          <IonToolbar>
-            <IonButtons slot="start">
-              <IonMenuButton />
-            </IonButtons>
-            <IonTitle>Custom Image Generator</IonTitle>
-          </IonToolbar>
-        </IonHeader>
-
-        <IonContent fullscreen className="cat-custom-generator">
-          <div className="cat-generator-input">
-            <IonInput
-              label="Image text:"
-              type="text"
-              labelPlacement="floating"
-              fill="outline"
-              placeholder="Enter the text you want"
-              value={inputText}
-              onIonInput={handleInputChange}
-            ></IonInput>
-            <br />
-
+    <Generator
+      pet="cat"
+      title="Custom cat image"
+      hint="Set the size, filter and framing of a photo or GIF."
+    >
+      <form
+        className="controls custom"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setGenerated({
+            ...selected,
+            text: inputText,
+            version: generated.version + 1,
+          });
+        }}
+      >
+        <Caption text={inputText} onChange={setInputText} />
+        <IonButton
+          id="open-picker"
+          fill="outline"
+          onClick={() => {
+            setDraft(selected.type ? selected : defaults);
+            setPickerOpen(true);
+          }}
+        >
+          <Icon name="settings" />
+          Custom properties
+        </IonButton>
+        <Generate>
+          Generate {selected.type === "/gif?" ? "GIF" : "image"}
+        </Generate>
+        {selected.type && (
+          <small className="summary">
+            {columns
+              .map(({ name }) => describe(name, selected[name]))
+              .join(" · ")}
+          </small>
+        )}
+      </form>
+      <div className="single cat-generator-img-container">
+        <Media
+          service="Cataas"
+          label="Custom cat"
+          url={url}
+          version={generated.version}
+        />
+        <IonButton fill="clear" onClick={() => setIsOpen(true)}>
+          Selected inputs
+        </IonButton>
+      </div>
+      <IonModal
+        className="sheet cat-picker"
+        aria-label="Custom properties"
+        isOpen={pickerOpen}
+        onDidDismiss={() => setPickerOpen(false)}
+      >
+        <div className="sheet-body">
+          <div className="sheet-heading">
+            <h2>Custom properties</h2>
+          </div>
+          <div className="column-titles">
+            {columns.map(({ name }) => (
+              <span key={name}>{name}</span>
+            ))}
+          </div>
+          <IonPicker>
+            {columns.map(({ name, options }) => (
+              <IonPickerColumn
+                key={name}
+                aria-label={name}
+                value={draft[name]}
+                onIonChange={({ detail }) => {
+                  const value = detail.value;
+                  if (typeof value === "string")
+                    setDraft((current) => ({ ...current, [name]: value }));
+                }}
+              >
+                {options.map(({ text, value }) => (
+                  <IonPickerColumnOption key={text} value={value}>
+                    {text}
+                  </IonPickerColumnOption>
+                ))}
+              </IonPickerColumn>
+            ))}
+          </IonPicker>
+          <div className="sheet-actions">
+            <IonButton fill="clear" onClick={() => setPickerOpen(false)}>
+              Cancel
+            </IonButton>
             <IonButton
-              id="open-picker"
-              color="primary"
+              className="action"
               onClick={() => {
-                setDraft(selected.type ? selected : defaults);
-                setPickerOpen(true);
+                setSelected(draft);
+                setPickerOpen(false);
               }}
             >
-              Custom properties
+              Confirm
             </IonButton>
-            <IonModal
-              className="cat-picker"
-              isOpen={pickerOpen}
-              onDidDismiss={() => setPickerOpen(false)}
-            >
-              <IonToolbar>
-                <IonButtons slot="start">
-                  <IonButton onClick={() => setPickerOpen(false)}>
-                    Cancel
-                  </IonButton>
-                </IonButtons>
-                <IonButtons slot="end">
-                  <IonButton
-                    onClick={() => {
-                      setSelected(draft);
-                      setPickerOpen(false);
-                    }}
-                  >
-                    Confirm
-                  </IonButton>
-                </IonButtons>
-              </IonToolbar>
-              <IonPicker>
-                {columns.map(({ name, options }) => (
-                  <IonPickerColumn
-                    key={name}
-                    aria-label={name}
-                    value={draft[name]}
-                    onIonChange={({ detail }) => {
-                      const value = detail.value;
-                      if (typeof value === "string") {
-                        setDraft((current) => ({ ...current, [name]: value }));
-                      }
-                    }}
-                  >
-                    {options.map(({ text, value }) => (
-                      <IonPickerColumnOption key={text} value={value}>
-                        {text}
-                      </IonPickerColumnOption>
-                    ))}
-                  </IonPickerColumn>
-                ))}
-              </IonPicker>
-            </IonModal>
-
-            <br />
-            <br />
-            <IonButton onClick={handleSubmit}>Generate Image</IonButton>
           </div>
-          <div className="cat-generator-img-container">
-            {isLoading && <p>Loading image...</p>}
-
-            <img
-              src={url}
-              alt="Image does not exists."
-              onLoad={() => setIsLoading(false)}
-              onError={() => setIsLoading(false)}
-            />
-            <a href={url}>Download it!</a>
-
-            <IonButton
-              expand="block"
-              onClick={() => setIsOpen(true)}
-              className="cat-custom-generator-selected-input-btn"
-              color="warning"
-            >
-              Selected inputs
+        </div>
+      </IonModal>
+      <IonModal
+        className="sheet"
+        aria-label="Selected inputs"
+        isOpen={isOpen}
+        onDidDismiss={() => setIsOpen(false)}
+      >
+        <div className="sheet-body">
+          <div className="sheet-heading">
+            <h2>Selected inputs</h2>
+            <IonButton fill="clear" onClick={() => setIsOpen(false)}>
+              Close
             </IonButton>
-            <IonModal isOpen={isOpen} onDidDismiss={() => setIsOpen(false)}>
-              <IonHeader>
-                <IonToolbar>
-                  <IonTitle>Selected inputs</IonTitle>
-                  <IonButtons slot="end">
-                    <IonButton onClick={() => setIsOpen(false)}>
-                      Close
-                    </IonButton>
-                  </IonButtons>
-                </IonToolbar>
-              </IonHeader>
-              <IonContent>
-                <IonItem>
-                  <IonLabel>
-                    <h2>Text</h2>
-                    <p>{generated.text ? `/says/${generated.text}?` : ""}</p>
-                  </IonLabel>
-                </IonItem>
-                <IonItem>
-                  <IonLabel>
-                    <h2>Size</h2>
-                    <p>{generated.size}</p>
-                  </IonLabel>
-                </IonItem>
-                <IonItem>
-                  <IonLabel>
-                    <h2>Filter</h2>
-                    <p>{generated.filter}</p>
-                  </IonLabel>
-                </IonItem>
-                <IonItem>
-                  <IonLabel>
-                    <h2>Type</h2>
-                    <p>{selected.type !== "" ? generated.type : "Image"}</p>
-                  </IonLabel>
-                </IonItem>
-                <IonItem>
-                  <IonLabel>
-                    <h2>Fit</h2>
-                    <p>{selected.fit !== "" ? generated.fit : "No fit"}</p>
-                  </IonLabel>
-                </IonItem>
-                <IonItem>
-                  <IonLabel>
-                    <h2>Position</h2>
-                    <p>{generated.position}</p>
-                  </IonLabel>
-                </IonItem>
-              </IonContent>
-            </IonModal>
           </div>
-        </IonContent>
-      </IonPage>
-    </>
+          <dl>
+            <div>
+              <dt>Text</dt>
+              <dd>{generated.text || "None"}</dd>
+            </div>
+            {columns.map(({ name }) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{describe(name, generated[name])}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </IonModal>
+    </Generator>
   );
-};
-
-export default CatCustomImageGenerator;
+}

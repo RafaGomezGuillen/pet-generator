@@ -6,6 +6,11 @@ export interface DogData {
 }
 
 function safeImage(data: DogData) {
+  if (
+    typeof data?.message !== "string" ||
+    (data.status && data.status !== "success")
+  )
+    throw new Error("Invalid Dog API response");
   const url = new URL(data.message);
   if (url.origin !== "https://images.dog.ceo" || url.username || url.password) {
     throw new Error("Unexpected Dog API image URL");
@@ -17,7 +22,7 @@ export const Dog = {
   async getRandomDog(signal?: AbortSignal) {
     const response = await instance.get<DogData>(
       `breeds/image/random?timestamp=${Date.now()}`,
-      { signal }
+      { signal },
     );
     safeImage(response.data);
     return response;
@@ -28,23 +33,28 @@ export const Dog = {
   },
 
   async getAllBreeds(signal?: AbortSignal) {
-    try {
-      const { data } = await instance.get<{
-        message: Record<string, string[]>;
-      }>("breeds/list/all", { signal });
-      return Object.keys(data.message);
-    } catch {
-      return [];
-    }
+    const { data } = await instance.get<{
+      message: Record<string, string[]>;
+    }>("breeds/list/all", { signal });
+    if (
+      !data?.message ||
+      typeof data.message !== "object" ||
+      Array.isArray(data.message) ||
+      Object.entries(data.message).some(
+        ([breed, sub]) => !breed.trim() || !Array.isArray(sub),
+      )
+    )
+      throw new Error("Invalid breed catalog");
+    return Object.keys(data.message);
   },
 
   async getRandomDogByBreed(
     breed: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DogData> {
     const { data } = await instance.get<DogData>(
       `breed/${encodeURIComponent(breed)}/images/random?timestamp=${Date.now()}`,
-      { signal }
+      { signal },
     );
     return safeImage(data);
   },
@@ -53,12 +63,17 @@ export const Dog = {
 export async function randomMedia(
   extension: "gif" | "mp4",
   count: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ) {
   const { data } = await Dog.getAllDogs(signal);
+  if (
+    !Array.isArray(data) ||
+    data.some((name) => typeof name !== "string" || !name.trim())
+  )
+    throw new Error("Invalid file catalog");
   const files = data.filter(
     (name) =>
-      typeof name === "string" && name.toLowerCase().endsWith("." + extension)
+      typeof name === "string" && name.toLowerCase().endsWith("." + extension),
   );
   // Draw without replacement, shuffling only the requested portion.
   const urls: string[] = [];

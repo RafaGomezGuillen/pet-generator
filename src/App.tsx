@@ -4,10 +4,11 @@ import {
   IonSplitPane,
   setupIonicReact,
 } from "@ionic/react";
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { IonReactRouter } from "@ionic/react-router";
 import { Navigate, Route } from "react-router-dom";
-import { Network } from "@capacitor/network";
+import { NetworkProvider } from "./api/status";
+import { ThemeProvider } from "./components/Shell";
 
 import Menu from "./components/menu/Menu";
 
@@ -37,99 +38,61 @@ import "@ionic/react/css/typography.css";
 /* Theme variables */
 import "./theme/variables.css";
 
-setupIonicReact();
+setupIonicReact({
+  animated: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+});
 
-const App: React.FC = () => {
-  const [networkState, setNetworkState] = useState(true);
-  const [networkStateCataas, setNetworkStateCataas] = useState(true);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    Network.getStatus()
-      .then(({ connected }) => {
-        if (!signal.aborted) setNetworkState(connected);
-      })
-      .catch(() => {
-        if (!signal.aborted) setNetworkState(navigator.onLine);
-      });
-
-    fetch("https://cataas.com/cat", { signal: controller.signal })
-      .then((response) => {
-        if (!signal.aborted) setNetworkStateCataas(response.ok);
-      })
-      .catch(() => {
-        if (!signal.aborted) setNetworkStateCataas(false);
-      });
-    return () => controller.abort();
-  }, []);
-
-  return (
-    <IonApp>
-      <IonReactRouter>
-        <IonSplitPane contentId="main">
-          <Menu networkStatusCataas={networkStateCataas} />
-          <IonRouterOutlet id="main">
-            <Route
-              path="/"
-              element={<Navigate to="/pet-generator" replace />}
-            />
-            <Route
-              path="/pet-generator"
-              element={
-                <HomePage
-                  networkStatus={networkState}
-                  networkStatusCataas={networkStateCataas}
-                />
-              }
-            />
-            {/* Ionic inspects every child as a route, including null placeholders. */}
-            {networkStateCataas
-              ? [
-                  <Route
-                    key="cat-image"
-                    path="/pet-generator/cat/image-generator"
-                    element={<CatImageGenerator />}
-                  />,
-                  <Route
-                    key="cat-gif"
-                    path="/pet-generator/cat/gif-generator"
-                    element={<CatGifGenerator />}
-                  />,
-                  <Route
-                    key="cat-text"
-                    path="/pet-generator/cat/image-text-generator"
-                    element={<CatImageTextGenerator />}
-                  />,
-                  <Route
-                    key="cat-custom"
-                    path="/pet-generator/cat/custom-image-generator"
-                    element={<CatCustomImageGenerator />}
-                  />,
-                ]
-              : []}
-            <Route
-              path="/pet-generator/dog/image-generator"
-              element={<DogImageGenerator />}
-            />
-            <Route
-              path="/pet-generator/dog/gif-generator"
-              element={<DogGifGenerator />}
-            />
-            <Route
-              path="/pet-generator/dog/video-generator"
-              element={<DogVideoGenerator />}
-            />
-            <Route
-              path="/pet-generator/dog/image-generator-by-breed"
-              element={<DogImageGeneratorByBreed />}
-            />
-          </IonRouterOutlet>
-        </IonSplitPane>
-      </IonReactRouter>
-    </IonApp>
-  );
-};
+const App: React.FC = () => (
+  <ThemeProvider>
+    <NetworkProvider>
+      <IonApp>
+        <IonReactRouter>
+          <IonSplitPane contentId="main">
+            <Menu />
+            <IonRouterOutlet id="main">
+              <Route
+                path="/"
+                element={<Navigate to="/pet-generator" replace />}
+              />
+              <Route path="/pet-generator" element={<HomePage />} />
+              <Route
+                path="/pet-generator/cat/image-generator"
+                element={<CatImageGenerator />}
+              />
+              <Route
+                path="/pet-generator/cat/gif-generator"
+                element={<CatGifGenerator />}
+              />
+              <Route
+                path="/pet-generator/cat/image-text-generator"
+                element={<CatImageTextGenerator />}
+              />
+              <Route
+                path="/pet-generator/cat/custom-image-generator"
+                element={<CatCustomImageGenerator />}
+              />
+              <Route
+                path="/pet-generator/dog/image-generator"
+                element={<DogImageGenerator />}
+              />
+              <Route
+                path="/pet-generator/dog/gif-generator"
+                element={<DogGifGenerator />}
+              />
+              <Route
+                path="/pet-generator/dog/video-generator"
+                element={<DogVideoGenerator />}
+              />
+              <Route
+                path="/pet-generator/dog/image-generator-by-breed"
+                element={<DogImageGeneratorByBreed />}
+              />
+            </IonRouterOutlet>
+          </IonSplitPane>
+        </IonReactRouter>
+      </IonApp>
+    </NetworkProvider>
+  </ThemeProvider>
+);
 
 export default App;
