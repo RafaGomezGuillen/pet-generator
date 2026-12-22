@@ -43,3 +43,32 @@ describe("Mobile menu", () => {
     cy.get("video").should("be.visible");
   });
 });
+
+describe("Phone layout and preferences", () => {
+  it("exposes both collections and all eight shortcuts on a short phone", () => {
+    cy.viewport(320, 640);
+    cy.visit("/pet-generator/");
+    cy.get(".collection a")
+      .should("have.length", 8)
+      .each(($item) => {
+        cy.wrap($item)
+          .should("be.visible")
+          .and(([link]) => {
+            const bounds = link.getBoundingClientRect();
+            expect(bounds.bottom).to.be.at.most(640);
+            expect(bounds.height).to.be.at.least(44);
+          });
+      });
+  });
+  it("keeps the selected appearance after the menu closes and on reload", () => {
+    cy.viewport(390, 844);
+    cy.visit("/pet-generator/");
+    cy.get("ion-menu-button").click();
+    cy.get('[aria-label="dark theme"]').click();
+    cy.get("html").should("have.attr", "data-theme", "dark");
+    cy.get('[aria-label="Close menu"]').click();
+    cy.get("ion-menu").should("not.have.class", "show-menu");
+    cy.reload();
+    cy.get("html").should("have.attr", "data-theme", "dark");
+  });
+});

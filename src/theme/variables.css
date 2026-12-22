@@ -4,12 +4,14 @@
   font-weight: 100 1000;
   font-display: swap;
 }
+
 @font-face {
   font-family: Nunito;
   src: url("/fonts/nunito.woff2") format("woff2");
   font-weight: 200 1000;
   font-display: swap;
 }
+
 :root {
   color-scheme: light;
   --ion-font-family: "DM Sans", system-ui, sans-serif;
@@ -34,7 +36,7 @@
   --cat: #ffdfa1;
   --dog: #c8e3f7;
   --radius: 11px;
-  --panel: 22px;
+  --panel: 18px;
   --shadow: 0 3px 8px #39291506, 0 1px 2px #39291506;
   --gap: clamp(16px, 2.1vw, 30px);
   --space: clamp(16px, 4.5vw, 68px);
@@ -52,6 +54,7 @@
   --ion-color-warning: var(--warn);
   --ion-color-danger: var(--error);
 }
+
 :root[data-theme="dark"] {
   color-scheme: dark;
   --ink: #faf5eb;
@@ -79,43 +82,52 @@
   --ion-color-step-150: var(--line);
   --ion-color-step-600: var(--muted);
 }
+
 body,
 button,
 input {
   font-family: var(--ion-font-family);
   color: var(--ink);
 }
+
 a {
   color: inherit;
   text-decoration: none;
 }
+
 button,
 a {
   touch-action: manipulation;
 }
+
 button {
   background: none;
 }
+
 button:disabled {
   opacity: 0.5;
   cursor: default;
 }
+
 :focus-visible,
 .ion-focused::part(native),
 ion-menu-button:focus-within {
   outline: 3px solid var(--focus);
   outline-offset: -3px;
 }
+
 .glyph {
   width: 21px;
   height: 21px;
   flex-shrink: 0;
 }
+
 h1,
 h2,
 p {
   margin: 0;
 }
+
 h1,
 h2,
 .brand {
@@ -124,30 +136,36 @@ h2,
   letter-spacing: -0.045em;
   line-height: 1.12;
 }
+
 h1 {
   font-size: clamp(1.85rem, 4vw, 2.85rem);
 }
+
 .mobile-header {
   border-bottom: 1px solid var(--line);
 }
+
 .mobile-header ion-toolbar {
-  --min-height: 60px;
+  --min-height: 54px;
 }
+
 .mobile-header .brand {
   justify-content: center;
-  padding-right: 52px;
   font-size: 1.15rem;
   gap: 7px;
 }
+
 .mobile-header .brand img {
   width: 28px;
   height: 28px;
 }
+
 ion-menu-button {
   --color: var(--ink);
   width: 48px;
   height: 48px;
 }
+
 .wrap {
   max-width: calc(1040px + 2 * var(--space));
   margin: auto;
@@ -155,86 +173,47 @@ ion-menu-button {
     calc(24px + var(--ion-safe-area-bottom, 0px))
     max(var(--space), var(--ion-safe-area-left, 0px));
 }
+
 .intro {
   margin-bottom: 24px;
   position: relative;
 }
+
 .intro p {
   font-size: 1rem;
   line-height: 1.5;
   color: var(--muted);
   margin-top: 12px;
 }
-.theme {
-  display: flex;
-  align-items: center;
-  width: fit-content;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  position: absolute;
-  right: 0;
-  top: 0;
+
+.home-brand {
+  padding-left: 52px;
 }
-.theme button {
-  font-size: 1.18rem;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--muted);
-  border-radius: var(--radius);
-}
-.theme button[aria-pressed="true"] {
-  background: var(--soft);
-  color: var(--primary);
-  box-shadow: inset 0 0 0 3px var(--surface);
-}
-.theme button:hover {
-  color: var(--primary);
-}
-@media (max-width: 699px) {
-  .theme {
-    position: static;
-    margin: 24px auto 0;
-  }
-  .wrap {
-    display: flex;
-    flex-direction: column;
-  }
-  .intro {
-    display: contents;
-  }
-  .intro p {
-    margin-bottom: 22px;
-  }
-  .intro > .theme {
-    display: none;
-  }
-}
+
 @media (min-width: 700px) {
-  .wrap > .theme {
-    display: none;
-  }
   .wrap {
     padding-top: 40px;
   }
+
   .intro {
-    padding-right: 150px;
     margin-bottom: 32px;
   }
+
   .intro p {
     font-size: 1.08rem;
   }
 }
+
 @media (min-width: 992px) {
   .mobile-header {
     display: none;
   }
+
   .wrap {
     padding-top: calc(clamp(38px, 7vh, 80px) + var(--ion-safe-area-top, 0px));
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -245,6 +224,7 @@ ion-menu-button {
     scroll-behavior: auto !important;
   }
 }
+
 @media (max-width: 991px) {
   ion-split-pane {
     --side-width: auto;

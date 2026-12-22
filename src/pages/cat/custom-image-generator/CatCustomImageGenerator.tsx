@@ -1,11 +1,6 @@
 import { useState } from "react";
-import {
-  IonButton,
-  IonModal,
-  IonPicker,
-  IonPickerColumn,
-  IonPickerColumnOption,
-} from "@ionic/react";
+import { IonButton } from "@ionic/react";
+import { Sheet } from "../../../components/Sheet";
 import { Caption, Generate, Generator } from "../../../components/Generator";
 import { Media } from "../../../components/Media";
 import { Icon } from "../../../components/catalog";
@@ -73,8 +68,10 @@ const defaults = {
 
 function describe(name: keyof typeof initial, value: string) {
   const column = columns.find((c) => c.name === name);
+  if (!value && name === "type") return "Image";
   return (
-    column?.options.find((option) => option.value === value)?.text ?? "Default"
+    column?.options.find((option) => option.value === value)?.text ??
+    "Service default"
   );
 }
 export default function CatCustomImageGenerator() {
@@ -103,11 +100,7 @@ export default function CatCustomImageGenerator() {
 
   const url = imageUrl(generated);
   return (
-    <Generator
-      pet="cat"
-      title="Custom cat image"
-      hint="Set the size, filter and framing of a photo or GIF."
-    >
+    <Generator pet="cat" title="Custom cat image">
       <form
         className="controls custom"
         onSubmit={(e) => {
@@ -120,17 +113,26 @@ export default function CatCustomImageGenerator() {
         }}
       >
         <Caption text={inputText} onChange={setInputText} />
-        <IonButton
-          id="open-picker"
-          fill="outline"
-          onClick={() => {
-            setDraft(selected.type ? selected : defaults);
-            setPickerOpen(true);
-          }}
-        >
-          <Icon name="settings" />
-          Custom properties
-        </IonButton>
+        <div className="edit-tools">
+          <IonButton
+            id="open-picker"
+            fill="outline"
+            onClick={() => {
+              setDraft(selected.type ? selected : defaults);
+              setPickerOpen(true);
+            }}
+          >
+            <Icon name="settings" />
+            Properties
+          </IonButton>
+          <IonButton
+            className="inputs-link"
+            fill="clear"
+            onClick={() => setIsOpen(true)}
+          >
+            Selected inputs
+          </IonButton>
+        </div>
         <Generate>
           Generate {selected.type === "/gif?" ? "GIF" : "image"}
         </Generate>
@@ -149,74 +151,43 @@ export default function CatCustomImageGenerator() {
           url={url}
           version={generated.version}
         />
-        <IonButton fill="clear" onClick={() => setIsOpen(true)}>
-          Selected inputs
-        </IonButton>
       </div>
-      <IonModal
-        className="sheet cat-picker"
-        aria-label="Custom properties"
-        isOpen={pickerOpen}
-        onDidDismiss={() => setPickerOpen(false)}
+      <Sheet
+        title="Custom properties"
+        open={pickerOpen}
+        close={() => setPickerOpen(false)}
+        confirm={() => {
+          setSelected(draft);
+          setPickerOpen(false);
+        }}
       >
-        <div className="sheet-body">
-          <div className="sheet-heading">
-            <h2>Custom properties</h2>
-          </div>
-          <div className="column-titles">
-            {columns.map(({ name }) => (
-              <span key={name}>{name}</span>
-            ))}
-          </div>
-          <IonPicker>
-            {columns.map(({ name, options }) => (
-              <IonPickerColumn
-                key={name}
-                aria-label={name}
+        <div className="properties">
+          {columns.map(({ name, options }) => (
+            <label key={name} className="property">
+              {name}
+              <select
                 value={draft[name]}
-                onIonChange={({ detail }) => {
-                  const value = detail.value;
-                  if (typeof value === "string")
-                    setDraft((current) => ({ ...current, [name]: value }));
-                }}
+                onChange={(event) =>
+                  setDraft({ ...draft, [name]: event.target.value })
+                }
               >
                 {options.map(({ text, value }) => (
-                  <IonPickerColumnOption key={text} value={value}>
+                  <option key={text} value={value}>
                     {text}
-                  </IonPickerColumnOption>
+                  </option>
                 ))}
-              </IonPickerColumn>
-            ))}
-          </IonPicker>
-          <div className="sheet-actions">
-            <IonButton fill="clear" onClick={() => setPickerOpen(false)}>
-              Cancel
-            </IonButton>
-            <IonButton
-              className="action"
-              onClick={() => {
-                setSelected(draft);
-                setPickerOpen(false);
-              }}
-            >
-              Confirm
-            </IonButton>
-          </div>
+              </select>
+            </label>
+          ))}
         </div>
-      </IonModal>
-      <IonModal
-        className="sheet"
-        aria-label="Selected inputs"
-        isOpen={isOpen}
-        onDidDismiss={() => setIsOpen(false)}
+      </Sheet>
+      <Sheet
+        title="Selected inputs"
+        open={isOpen}
+        close={() => setIsOpen(false)}
       >
-        <div className="sheet-body">
-          <div className="sheet-heading">
-            <h2>Selected inputs</h2>
-            <IonButton fill="clear" onClick={() => setIsOpen(false)}>
-              Close
-            </IonButton>
-          </div>
+        <div className="properties">
+          <p>Settings sent with the last request.</p>
           <dl>
             <div>
               <dt>Text</dt>
@@ -230,7 +201,7 @@ export default function CatCustomImageGenerator() {
             ))}
           </dl>
         </div>
-      </IonModal>
+      </Sheet>
     </Generator>
   );
 }

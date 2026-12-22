@@ -17,13 +17,14 @@ import {
   closeOutline,
 } from "ionicons/icons";
 import { home, Icon, names, pets, tools, type SymbolName } from "../catalog";
+import { ThemeControl } from "../Appearance";
 import "./Menu.css";
 
 const socials = [
   ["GitHub", "https://github.com/RafaGomezGuillen", logoGithub],
   [
     "LinkedIn",
-    "https://www.linkedin.com/in/rafael-g%C3%B3mez-guill%C3%A9n/",
+    "https://www.linkedin.com/in/rafael-gomez-guillen/",
     logoLinkedin,
   ],
   ["Instagram", "https://www.instagram.com/rafagomez.jpg/", logoInstagram],
@@ -40,6 +41,7 @@ export function Brand() {
 
 export default function Menu() {
   const pathname = useLocation().pathname.replace(/\/$/, "");
+
   function entry(url: string, label: string, icon: SymbolName) {
     const active = pathname === url;
     return (
@@ -58,6 +60,7 @@ export default function Menu() {
       </IonMenuToggle>
     );
   }
+
   return (
     <IonMenu contentId="main" type="overlay" aria-label="Main menu">
       <IonContent>
@@ -83,6 +86,7 @@ export default function Menu() {
               </IonList>
             ))}
           </nav>
+          <ThemeControl />
           <div className="socials">
             {socials.map(([name, url, icon]) => (
               <a key={url} href={url} aria-label={name} title={name}>

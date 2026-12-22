@@ -11,21 +11,38 @@ describe("Availability and recovery", () => {
     let available = false;
     cy.intercept("https://cataas.com/cat/says/**", (req) => {
       req.reply(available ? image : { statusCode: 503 });
-    });
+    }).as("caption");
     cy.visit(base + "/cat/image-text-generator");
-    cy.get(".frame img").should("be.visible");
-    cy.get("ion-input input").type("hello");
-    cy.contains("ion-button", "Generate image").click();
-    cy.contains(".notice", "outdated").should("be.visible");
     cy.get(".frame img")
       .should("be.visible")
-      .then(() => {
-        available = true;
+      .invoke("attr", "src")
+      .then((previous) => {
+        cy.get("ion-input input").type("hello");
+        cy.contains("ion-button", "Generate image").click();
+        cy.wait("@caption")
+          .its("request.url")
+          .should("eq", "https://cataas.com/cat/says/hello");
+        cy.contains(".notice", "outdated").should("be.visible");
+        cy.get(".frame img")
+          .should("be.visible")
+          .and("have.attr", "src", previous);
+        cy.get('.media-actions a[target="_blank"]')
+          .should("have.attr", "href", previous)
+          .then(() => {
+            available = true;
+          });
+        cy.get(".notice", { timeout: 8500 }).should("not.exist");
+        cy.get(".frame img")
+          .should("not.have.attr", "src", previous)
+          .invoke("attr", "src")
+          .then((current) => {
+            cy.get('.media-actions a[target="_blank"]').should(
+              "have.attr",
+              "href",
+              current,
+            );
+          });
       });
-    cy.get(".media-actions a", { timeout: 8500 })
-      .first()
-      .should("have.attr", "href", "https://cataas.com/cat/says/hello");
-    cy.get(".notice").should("not.exist");
   });
 
   it("keeps a working breed photo while the catalog needs manual recovery", () => {
@@ -44,7 +61,8 @@ describe("Availability and recovery", () => {
       body: { message: { affenpinscher: [] } },
     });
     cy.contains("button", "Retry").click();
-    cy.get("ion-select-option").should("have.length", 1);
+    cy.get(".breed-open").should("be.enabled").click();
+    cy.get(".breed-option").should("have.length", 1);
     cy.get(".notice").should("not.exist");
   });
 

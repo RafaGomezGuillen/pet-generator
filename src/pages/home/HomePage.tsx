@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { IonIcon } from "@ionic/react";
 import {
-  arrowForwardOutline,
+  chevronForwardOutline,
   arrowUpOutline,
   logoGithub,
 } from "ionicons/icons";
@@ -19,6 +19,13 @@ import "./HomePage.css";
 function Collection({ pet }: { pet: Pet }) {
   const [photo, ...extras] = tools[pet];
   const base = home + "/" + pet + "/";
+  const compact: Record<string, string> = {
+    gif: "GIFs",
+    settings: "Customize",
+    text: "Add text",
+    breed: "By breed",
+    video: "Videos",
+  };
   return (
     <section className={"collection " + pet} aria-label={names[pet]}>
       <Link className="portrait" to={base + photo.slug}>
@@ -34,17 +41,6 @@ function Collection({ pet }: { pet: Pet }) {
         >
           <path d="M7 35l15 3M15 12l14 13M37 5l3 13" />
         </svg>
-        <svg
-          className="heart"
-          viewBox="0 0 50 50"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="4"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M15 43C15 36 0 16 11 8Q22 1 26 20C40 2 53 24 32 33Z" />
-        </svg>
         <h2>{names[pet]}</h2>
         <span className="cta">
           Random image <Icon name="arrow" />
@@ -53,14 +49,18 @@ function Collection({ pet }: { pet: Pet }) {
       <div className="choices">
         {extras.map(({ icon, label, slug, hint }) => (
           <Link key={slug} to={base + slug}>
+            <span className="sr-only">{names[pet]} </span>
             <span className="tool-icon">
               <Icon name={icon} />
             </span>
             <span>
-              <strong>{label}</strong>
+              <strong>
+                <span className="full-label">{label}</span>
+                <span className="short-label">{compact[icon]}</span>
+              </strong>
               <small>{hint}</small>
             </span>
-            <IonIcon aria-hidden="true" icon={arrowForwardOutline} />
+            <IonIcon aria-hidden="true" icon={chevronForwardOutline} />
           </Link>
         ))}
       </div>
@@ -89,7 +89,7 @@ export default function HomePage() {
           </span>
         </>
       }
-      subtitle="Generate random photos, GIFs and videos of cats and dogs."
+      subtitle="Random photos, GIFs and videos."
     >
       <div className="collections">
         {pets.map((pet) => (

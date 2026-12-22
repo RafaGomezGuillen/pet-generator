@@ -1,13 +1,25 @@
 import { mediaFile } from "../api/file";
-import { useCallback, useEffect, useState, useRef } from "react";
-import { useIonViewWillLeave } from "@ionic/react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useRef,
+  type CSSProperties,
+} from "react";
+import { IonIcon, useIonViewWillLeave } from "@ionic/react";
 
+import { openOutline, eyeOffOutline, playCircleOutline } from "ionicons/icons";
 import { Icon } from "./catalog";
 import { Problem } from "../api/status";
 import { useRead, type Service } from "../api/recovery";
 
-export function Skeleton() {
-  return <div className="skeleton" aria-hidden="true" />;
+export function Skeleton({ label = "Loading photo…" }: { label?: string }) {
+  return (
+    <div className="skeleton" role="status">
+      <Icon name="image" />
+      {label}
+    </div>
+  );
 }
 
 export function Media({
@@ -25,8 +37,8 @@ export function Media({
 }) {
   const load = useCallback(
     async (signal: AbortSignal) => {
-      const blob = await mediaFile(url, video, signal);
-      return { blob, label, url, src: URL.createObjectURL(blob) };
+      const { blob, ratio } = await mediaFile(url, video, signal);
+      return { blob, ratio, label, src: URL.createObjectURL(blob) };
     },
     [url, video, label],
   );
@@ -47,23 +59,31 @@ export function Media({
     },
     [src],
   );
+
   return (
-    <div className="media">
+    <div
+      className="media"
+      style={
+        data ? ({ "--media-ratio": data.ratio } as CSSProperties) : undefined
+      }
+    >
       <Problem state={state} subject={label} />
-      {state.pending && (
-        <span className={src ? "refreshing" : "sr-only"} role="status">
-          {src ? "Updating" : "Loading"} {label}…
+      {state.pending && src && (
+        <span className="refreshing" role="status">
+          Updating {label}…
         </span>
       )}
       {broken && broken === src && (
-        <div className="notice" role="status">
-          This file can’t be played.
+        <div className="notice compact" role="status">
+          <span>This file can’t be played.</span>
           <button disabled={state.disabled} onClick={state.retry}>
             Retry
           </button>
         </div>
       )}
-      {!src && !state.failure && state.online && <Skeleton />}
+      {!src && !state.failure && state.online && (
+        <Skeleton label={"Loading " + label + "…"} />
+      )}
       {src && data && (
         <>
           <div className="frame" aria-busy={state.pending}>
@@ -79,23 +99,32 @@ export function Media({
               />
             ) : gif && !animate ? (
               <button className="reveal" onClick={() => setAnimate(true)}>
+                <IonIcon aria-hidden="true" icon={playCircleOutline} />
                 Show {label}
               </button>
             ) : (
               <img src={src} alt={data.label} onError={() => setBroken(src)} />
             )}
           </div>
+          {/* A new request to a random endpoint can return a different file. */}
           <div className="media-actions">
             <a
-              href={data.url}
+              href={src}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={"Open original " + data.label}
+              aria-label={"Source for " + data.label + " (opens in a new tab)"}
             >
-              Open original
+              <IonIcon icon={openOutline} aria-hidden="true" />
+              Source
             </a>
             {gif && animate && (
-              <button onClick={() => setAnimate(false)}>Hide GIF</button>
+              <button
+                aria-label={"Hide GIF · " + data.label}
+                onClick={() => setAnimate(false)}
+              >
+                <IonIcon icon={eyeOffOutline} aria-hidden="true" />
+                Hide GIF
+              </button>
             )}
             <a
               href={src}

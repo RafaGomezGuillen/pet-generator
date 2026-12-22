@@ -7,11 +7,7 @@ export default function CatImageTextGenerator() {
   const [text, setText] = useState("");
   const [result, setResult] = useState({ text: "", version: 0 });
   return (
-    <Generator
-      pet="cat"
-      title="Cat image with text"
-      hint="Add your own caption to a random cat photo."
-    >
+    <Generator pet="cat" title="Cat with text">
       <form
         className="controls"
         onSubmit={(e) => {

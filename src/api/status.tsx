@@ -7,15 +7,18 @@ import { alertCircleOutline, cloudOfflineOutline } from "ionicons/icons";
 export const OnlineContext = createContext(true);
 export function NetworkProvider({ children }: { children: ReactNode }) {
   const [online, setOnline] = useState(navigator.onLine);
+
   useEffect(() => {
     let active = true;
     const update = ({ connected }: { connected: boolean }) => {
       if (active) setOnline(connected);
     };
     const listener = Network.addListener?.("networkStatusChange", update);
+
     Network.getStatus()
       .then(update)
       .catch(() => update({ connected: navigator.onLine }));
+
     return () => {
       active = false;
       void listener?.then((handle) => handle.remove());
@@ -25,6 +28,7 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
 }
 export function OfflineBanner() {
   const online = use(OnlineContext);
+
   return online ? null : (
     <div role="status" className="notice">
       <IonIcon icon={cloudOfflineOutline} aria-hidden="true" />
@@ -47,6 +51,7 @@ export function Problem({
   stale?: boolean;
 }) {
   if (!state.online || !state.failure) return null;
+
   return (
     <div className="notice" role="status">
       <IonIcon aria-hidden="true" icon={alertCircleOutline} />
@@ -60,7 +65,7 @@ export function Problem({
           {state.retrying && "Retrying automatically."}
         </p>
       </div>
-      <button disabled={state.disabled} onClick={state.retry}>
+      <button type="button" disabled={state.disabled} onClick={state.retry}>
         Retry
       </button>
     </div>

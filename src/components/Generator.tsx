@@ -11,21 +11,21 @@ import "./Generator.css";
 
 export function Generator({
   pet,
+  layout = "editor",
   title,
-  hint,
   children,
 }: {
   pet: Pet;
   title: string;
-  hint: string;
+  layout?: "gallery" | "editor" | "video";
   children: ReactNode;
 }) {
   return (
     <Shell
+      layout={layout}
       back={
-        <Link className="back" to={home}>
+        <Link className="back" to={home} aria-label="All generators">
           <Icon name="arrow" />
-          All generators
         </Link>
       }
       title={
@@ -42,7 +42,6 @@ export function Generator({
           {title}
         </>
       }
-      subtitle={hint}
     >
       {children}
     </Shell>
@@ -59,6 +58,7 @@ export function Generate({
   disabled?: boolean;
 }) {
   const online = use(OnlineContext);
+
   return (
     <IonButton
       className="action"
@@ -83,6 +83,7 @@ export function Caption({
   onChange: (text: string) => void;
 }) {
   const privacyId = useId();
+
   return (
     <div className="caption">
       <IonInput
@@ -119,26 +120,23 @@ export function Gallery({
   const valid = input === String(count);
   const unit = gif ? "GIF" : "image";
   const label = pet === "cat" ? "Cat" : "Dog";
+
   function step(delta: number) {
     changeCount(
       new CustomEvent("ionInput", { detail: { value: String(count + delta) } }),
     );
   }
+
   return (
-    <Generator
-      pet={pet}
-      title={label + " " + unit + " generator"}
-      hint={"Choose between 1 and 10 " + unit + "s."}
-    >
+    <Generator layout="gallery" pet={pet} title={label + " " + unit + "s"}>
       <form
-        className="controls"
+        className="controls gallery-controls"
         onSubmit={(e) => {
           e.preventDefault();
           if (valid && !state.disabled) generate();
         }}
       >
         <div className="quantity">
-          <span>Quantity</span>
           <div className="stepper">
             <button
               type="button"
@@ -154,7 +152,7 @@ export function Gallery({
               min={1}
               max={10}
               value={input}
-              aria-label={"Number of " + unit + "s"}
+              aria-label={"Number of " + unit + "s (1 to 10)"}
               aria-invalid={!valid}
               aria-describedby={valid ? undefined : errorId}
               onIonInput={changeCount}
@@ -186,24 +184,15 @@ export function Gallery({
         }
         stale={!partial && !!items.length}
       />
-      <div className="results-heading">
-        <h2>Results</h2>
-        <span role="status">
-          {state.pending
-            ? items.length
-              ? "Updating…"
-              : "Loading…"
-            : items.length
-              ? items.length + " " + unit + (items.length === 1 ? "" : "s")
-              : ""}
-        </span>
-      </div>
+      <h2 className="sr-only">Results</h2>
+      <span className="sr-only" role="status">
+        {state.pending ? (items.length ? "Updating…" : "Loading…") : ""}
+      </span>
       <div className={"results " + pet + "-generator-img-container"}>
         {!items.length && state.pending && (
-          <>
-            <Skeleton />
-            <Skeleton />
-          </>
+          <Skeleton
+            label={"Loading " + label.toLowerCase() + " " + unit + "s…"}
+          />
         )}
         {items.map(({ url, key }, i) => (
           <Media
@@ -215,7 +204,9 @@ export function Gallery({
         ))}
       </div>
       {state.data?.length === 0 && !state.pending && !state.failure && (
-        <p role="status">No {unit}s available. Try generating again later.</p>
+        <p className="empty" role="status">
+          No {unit}s available. Try generating again later.
+        </p>
       )}
     </Generator>
   );

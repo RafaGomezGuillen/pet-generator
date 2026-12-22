@@ -4,12 +4,15 @@ ion-split-pane {
   --side-max-width: 260px;
   --border: 1px solid var(--line);
 }
+
 ion-menu {
   --width: min(310px, 92vw);
 }
+
 ion-menu ion-content {
   --background: var(--surface);
 }
+
 .menu-body {
   padding: calc(var(--ion-safe-area-top, 0px) + 22px) 18px
     calc(var(--ion-safe-area-bottom, 0px) + 18px)
@@ -17,18 +20,21 @@ ion-menu ion-content {
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  gap: 28px;
+  gap: 18px;
 }
+
 .menu-heading,
 .brand,
 .socials {
   display: flex;
   align-items: center;
 }
+
 .menu-heading {
   justify-content: space-between;
   padding-inline-start: 8px;
 }
+
 .brand {
   font: 900 1.35rem/1.1 var(--heading);
   letter-spacing: -0.05em;
@@ -36,6 +42,7 @@ ion-menu ion-content {
   gap: 9px;
   min-height: 44px;
 }
+
 .menu-heading button,
 .socials a {
   display: grid;
@@ -46,22 +53,25 @@ ion-menu ion-content {
   color: var(--muted);
   font-size: 1.3rem;
 }
+
 ion-menu ion-list {
   background: none !important;
   padding: 0 !important;
-  margin: 24px 0 0 !important;
+  margin: 16px 0 0 !important;
 }
+
 ion-menu ion-list-header {
   --color: var(--muted);
   --background: transparent;
   padding: 0 14px;
   min-height: 30px;
   margin-bottom: 5px;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+
 ion-menu ion-item {
   --background: transparent;
   --color: var(--nav);
@@ -73,23 +83,66 @@ ion-menu ion-item {
   font-size: 0.96rem;
   font-weight: 550;
 }
+
 ion-menu ion-item .glyph {
   margin-right: 14px;
 }
+
 ion-menu ion-item.selected {
   --color: var(--primary);
   --background: var(--soft);
   font-weight: 750;
 }
+
 .socials {
   border-top: 1px solid var(--line);
   padding-top: 14px;
   gap: 8px;
-  margin-top: auto;
+  justify-content: space-around;
 }
+
 .socials a:hover {
   color: var(--primary);
 }
+
+.theme {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: auto;
+  background: var(--canvas);
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.theme button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--muted);
+  border-radius: 8px;
+  min-height: 54px;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+  font-weight: 650;
+}
+
+.theme ion-icon {
+  font-size: 1.12rem;
+}
+
+.theme button[aria-pressed="true"] {
+  color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 1px 5px #34220d1c;
+}
+
+.theme button:hover {
+  color: var(--primary);
+}
+
 @media (max-height: 700px) {
   .menu-body {
     gap: 16px;
@@ -97,5 +150,16 @@ ion-menu ion-item.selected {
   }
   ion-menu ion-list {
     margin-top: 12px !important;
+  }
+}
+
+@media (max-width: 359px) {
+  .menu-heading .brand {
+    font-size: 1.15rem;
+    gap: 7px;
+  }
+  .menu-heading .brand img {
+    width: 28px;
+    height: 28px;
   }
 }

@@ -15,11 +15,7 @@ export default function DogVideoGenerator() {
   );
   const state = useRead("Random.dog", load);
   return (
-    <Generator
-      pet="dog"
-      title="Dog video generator"
-      hint="Watch a random dog clip or generate another video."
-    >
+    <Generator layout="video" pet="dog" title="Dog videos">
       <form
         className="video-form"
         onSubmit={(e) => {
@@ -33,8 +29,10 @@ export default function DogVideoGenerator() {
         </Generate>
       </form>
       <Problem state={state} subject="Dog videos" />
-      {state.data?.length === 0 && (
-        <p role="status">No videos are available right now.</p>
+      {state.data?.length === 0 && !state.pending && !state.failure && (
+        <p className="empty" role="status">
+          No videos are available right now.
+        </p>
       )}
       <div className="single dog-generator-img-container">
         {state.data?.[0] && (

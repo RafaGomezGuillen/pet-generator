@@ -15,7 +15,9 @@ const paths = {
     "M3 6h2c7 0 7 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-3m4-6q2-3 5-3h2m-3-3 3 3-3 3",
   download: "M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4",
 };
+
 export type SymbolName = keyof typeof paths;
+
 export function Icon({ name }: { name: SymbolName }) {
   return (
     <svg
@@ -43,18 +45,21 @@ export type Tool = {
   icon: SymbolName;
   hint: string;
 };
+
 const photo = {
   label: "Image generator",
   slug: "image-generator",
   icon: "image",
   hint: "Get up to 10 random photos at a time.",
 } as const;
+
 const gif = {
   label: "GIF generator",
   slug: "gif-generator",
   icon: "gif",
   hint: "Get up to 10 animated GIFs.",
 } as const;
+
 export const tools: Record<Pet, Tool[]> = {
   cat: [
     photo,

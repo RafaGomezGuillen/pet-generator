@@ -8,7 +8,7 @@ import React from "react";
 import { IonReactRouter } from "@ionic/react-router";
 import { Navigate, Route } from "react-router-dom";
 import { NetworkProvider } from "./api/status";
-import { ThemeProvider } from "./components/Shell";
+import { ThemeProvider } from "./components/Appearance";
 
 import Menu from "./components/menu/Menu";
 
